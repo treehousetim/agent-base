@@ -1,0 +1,4 @@
+Next steps:
+  make tools    pins staticcheck and govulncheck in go.mod
+  make check    runs format, vet, staticcheck, govulncheck and tests
+The gofmt hook needs jq installed.

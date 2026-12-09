@@ -1,0 +1,50 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go build:*)",
+      "Bash(go test:*)",
+      "Bash(go vet:*)",
+      "Bash(go list:*)",
+      "Bash(go doc:*)",
+      "Bash(go env:*)",
+      "Bash(go version)",
+      "Bash(go mod tidy)",
+      "Bash(go mod download)",
+      "Bash(go mod why:*)",
+      "Bash(go tool staticcheck:*)",
+      "Bash(go tool govulncheck:*)",
+      "Bash(gofmt:*)",
+      "Bash(make build)",
+      "Bash(make test)",
+      "Bash(make test-area:*)",
+      "Bash(make e2e)",
+      "Bash(make e2e:*)",
+      "Bash(make fmt)",
+      "Bash(make fmt-check)",
+      "Bash(make vet)",
+      "Bash(make lint)",
+      "Bash(make vuln)",
+      "Bash(make cover)",
+      "Bash(make check)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/gofmt.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

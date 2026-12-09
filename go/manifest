@@ -1,0 +1,15 @@
+# Read by ../install.sh.
+# "require <path>"  the project must already contain this path
+# "<src> <dest>"    copy this kit file to that project path
+
+require go.mod
+
+AGENTS.md AGENTS.md
+CLAUDE.md CLAUDE.md
+Makefile Makefile
+.claude/settings.json .claude/settings.json
+.claude/hooks/gofmt.sh .claude/hooks/gofmt.sh
+.claude/agents/security-auditor.md .claude/agents/security-auditor.md
+.claude/skills/go-feature/SKILL.md .claude/skills/go-feature/SKILL.md
+.claude/skills/go-review/SKILL.md .claude/skills/go-review/SKILL.md
+templates/testkit/golden.go internal/testkit/golden.go
