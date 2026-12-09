@@ -37,6 +37,8 @@ make tools
 
 `make tools` pins `staticcheck` and `govulncheck` in `go.mod` as tool dependencies, so `make check` works without global installs.
 
+To update, `git pull` in agent-base and run `install.sh go` again. See [Update](../README.md#update).
+
 ## Testing layout it expects
 
 - Unit tests next to the code: `make test-area AREA=internal/billing`.

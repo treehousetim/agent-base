@@ -1,10 +1,12 @@
 # Read by ../install.sh.
 # "require <path>"  the project must already contain this path
 # "<src> <dest>"    copy this kit file to that project path
+# "<src> <dest> <alt>"  same, but if the project already has its own <dest>,
+#                   install to <alt> and add a link to it in <dest>
 
 require go.mod
 
-AGENTS.md AGENTS.md
+AGENTS.md AGENTS.md agent-rules/go.md
 CLAUDE.md CLAUDE.md
 Makefile Makefile
 .claude/settings.json .claude/settings.json

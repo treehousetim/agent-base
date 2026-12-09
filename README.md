@@ -22,16 +22,41 @@ Then from your project's root, install a kit by name:
 ~/agent-base/install.sh go
 ```
 
-The installer copies the kit's files into the project. It never overwrites: anything the project already has (an existing `CLAUDE.md`, `Makefile`, `.claude/settings.json` and so on) is skipped and listed so you can merge it by hand. If your existing `CLAUDE.md` doesn't import `AGENTS.md`, the installer says so and prints the one line to add (`@AGENTS.md`) and a command that adds it. Run it with no arguments to list the kits.
+Run it with no arguments to list the kits.
 
-To pick up updates later, `git pull` in `~/agent-base` and merge the changed files into your project.
+### What it does with your existing files
+
+- **Files you already had** (your own `CLAUDE.md`, `Makefile`, `.claude/settings.json`, and so on) are never overwritten. They're skipped and listed so you can merge by hand.
+- **An existing `AGENTS.md`** is kept. The kit's instructions go to `agent-rules/<kit>.md`, and a link to that file is added to your `AGENTS.md` under "Linked instructions", once.
+- **An existing `CLAUDE.md` that doesn't import `AGENTS.md`** gets a warning with the line to add (`@AGENTS.md`) and a command that adds it.
+
+## Update
+
+Pull the latest kits, then run the same install command again from your project:
+
+```bash
+git -C ~/agent-base pull
+```
+
+```bash
+~/agent-base/install.sh go
+```
+
+The installer records what it installed in `.agent-base/<kit>.sums` in your project, so a rerun knows which files are the kit's:
+
+- **New kit files** are installed.
+- **Kit files you haven't changed** are updated to the new version.
+- **Kit files you've edited or deleted** are kept as you have them. The output lists each one with the kit file to compare against, once per kit change.
+- **Your own files** are never touched.
+
+Commit `.agent-base/` along with the kit files, so the next person to run an update gets the same result.
 
 ## Adding a kit
 
 Create a folder named for the kit with:
 
 - the files to install,
-- a `manifest` listing them: one `<src> <dest>` pair per line, plus optional `require <path>` lines for files the project must already have (see [`go/manifest`](go/manifest)),
+- a `manifest` listing them: one `<src> <dest>` pair per line, plus optional `require <path>` lines for files the project must already have. Add a third column, `<src> <dest> <alt>`, to install to `<alt>` and link it from `<dest>` when the project already has its own `<dest>` (see [`go/manifest`](go/manifest)),
 - optionally `post-install.txt`, printed after installing,
 - a `README.md` describing the kit.
 
