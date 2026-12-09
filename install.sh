@@ -72,6 +72,29 @@ if [ -n "$skipped" ]; then
 	echo "Skipped (already in the project; merge by hand from $kit):$skipped"
 fi
 
+# An existing CLAUDE.md was kept. If it doesn't import AGENTS.md, Claude Code
+# won't see the kit's instructions, so say how to wire it up.
+if [ -f "$kit/CLAUDE.md" ] && [ -f "$target/AGENTS.md" ] \
+	&& ! cmp -s "$kit/CLAUDE.md" "$target/CLAUDE.md" \
+	&& ! grep -q '^@AGENTS\.md' "$target/CLAUDE.md"; then
+	cat <<EOF
+
+ACTION NEEDED: CLAUDE.md
+  This project already has a CLAUDE.md, so the installer left it alone.
+  It doesn't import AGENTS.md, so Claude Code won't load the kit's
+  instructions until you add this line at the top of CLAUDE.md:
+
+    @AGENTS.md
+
+  To add it from the project root:
+
+    printf '@AGENTS.md\n\n' | cat - CLAUDE.md > CLAUDE.md.new && mv CLAUDE.md.new CLAUDE.md
+
+  Also worth copying: the Skills, Subagents and Hooks sections from
+  $kit/CLAUDE.md, so Claude knows when to use them.
+EOF
+fi
+
 if [ -f "$kit/post-install.txt" ]; then
 	echo
 	cat "$kit/post-install.txt"

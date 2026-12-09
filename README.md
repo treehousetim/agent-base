@@ -22,7 +22,7 @@ Then from your project's root, install a kit by name:
 ~/agent-base/install.sh go
 ```
 
-The installer copies the kit's files into the project. It never overwrites: anything the project already has (an existing `CLAUDE.md`, `Makefile`, `.claude/settings.json` and so on) is skipped and listed so you can merge it by hand. Run it with no arguments to list the kits.
+The installer copies the kit's files into the project. It never overwrites: anything the project already has (an existing `CLAUDE.md`, `Makefile`, `.claude/settings.json` and so on) is skipped and listed so you can merge it by hand. If your existing `CLAUDE.md` doesn't import `AGENTS.md`, the installer says so and prints the one line to add (`@AGENTS.md`) and a command that adds it. Run it with no arguments to list the kits.
 
 To pick up updates later, `git pull` in `~/agent-base` and merge the changed files into your project.
 
