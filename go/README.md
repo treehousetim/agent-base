@@ -25,7 +25,7 @@ Drop-in agent instructions, testing workflow and tooling for a Go project. Works
 
 ## Add it to a project
 
-See the [main README](../README.md) for cloning. From your Go project's root (the folder with `go.mod`):
+To copy the files by hand instead, see [Manual install](../README.md#manual-install). With the installer (see [Automatic install and updates](../README.md#automatic-install-and-updates) for cloning), from your Go project's root (the folder with `go.mod`):
 
 ```bash
 ~/agent-base/install.sh go

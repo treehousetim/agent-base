@@ -11,7 +11,7 @@ Agent instructions for building user interfaces: visual patterns, status indicat
 
 ## Add it to a project
 
-See the [main README](../README.md) for cloning. From your project's root:
+To copy the files by hand instead, see [Manual install](../README.md#manual-install). With the installer (see [Automatic install and updates](../README.md#automatic-install-and-updates) for cloning), from your project's root:
 
 ```bash
 ~/agent-base/install.sh ui

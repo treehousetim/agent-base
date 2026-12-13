@@ -11,6 +11,22 @@ Reusable coding-agent setups, one kit per language. A kit gives a project agent 
 
 ## Install
 
+There are two ways to use a kit. Both give the project the same files.
+
+- **Manual:** download a release and copy the files yourself. No git and no installer; you decide where everything goes, and you update by hand.
+- **Automatic:** a script installs kits, tracks their versions, and upgrades them later without overwriting your edits.
+
+### Manual install
+
+1. Download a release from the [releases page](https://github.com/treehousetim/agent-base/releases), using the source code archive, and unpack it.
+2. Copy the files listed in the kit's `manifest` into your project. Each line is `<file in the kit> <path in your project>`; `require` lines name files your project must already have.
+3. Add the kit's `AGENTS.md` to your project's agent instructions. Paste it into your `AGENTS.md`, or save it as its own file and link to it from there.
+4. Make sure Claude Code can see it: your `CLAUDE.md` needs an `@AGENTS.md` line, and a separate instructions file needs its own `@path` line in `AGENTS.md`.
+
+To update, download a newer release and compare its kit files with yours.
+
+### Automatic install and updates
+
 Clone once, anywhere:
 
 ```bash
@@ -31,7 +47,7 @@ To install a specific version, add it after `@`:
 
 Run it with no arguments to list the kits.
 
-### What it puts in your project
+#### What it puts in your project
 
 - **The kit's files** (`CLAUDE.md`, `Makefile`, `.claude/` skills and hooks, and so on) at the paths in the kit's `manifest`.
 - **`.agent-base/`**, with three files per kit:
@@ -60,7 +76,7 @@ These kit instructions are part of this project's agent instructions. Read them 
 
 The links are for any agent; the `@` lines are Claude Code imports.
 
-### What it does with your existing files
+#### What it does with your existing files
 
 - **Files you already had** (your own `CLAUDE.md`, `Makefile`, `.claude/settings.json`, and so on) are never overwritten. They're skipped and listed so you can merge by hand.
 - **Your own `AGENTS.md` content** is kept. The managed section goes above it.
@@ -68,7 +84,7 @@ The links are for any agent; the `@` lines are Claude Code imports.
 
 Commit `.agent-base/` and `AGENTS.md` along with the kit files, so the next person to run the installer gets the same result.
 
-## Upgrade
+#### Upgrade
 
 Pull agent-base, so you have the latest installer, then upgrade every kit in your project to the latest release:
 
@@ -91,6 +107,8 @@ On every run, the installer:
 
 Projects installed with v0.0.1 are moved to this layout on their first upgrade: the kit instructions in `AGENTS.md` or `agent-rules/<kit>.md` move to `.agent-base/<kit>.md`, and the old "Linked instructions" links are removed. If you edited those instructions, they're kept where they are and listed, so you can merge them by hand.
 
+Either way, review what changed before you commit, especially `.claude/hooks/` and `.claude/settings.json`: hooks run commands, and settings grant permissions.
+
 ## Adding a kit
 
 Create a folder named for the kit with:
@@ -103,7 +121,7 @@ Create a folder named for the kit with:
 
 ## Versions
 
-Releases are tagged `v<version>` on GitHub, and the installer installs and upgrades to those tags. The version counts releases, one digit per segment: the 1st release is `0.0.1`, the 10th is `0.1.0`, and the 100th is `1.0.0`. The full rules are in [AGENTS.md](AGENTS.md#releases).
+Releases are tagged `v<version>` on GitHub. Manual installs download them, and the installer installs and upgrades to them. The version counts releases, one digit per segment: the 1st release is `0.0.1`, the 10th is `0.1.0`, and the 100th is `1.0.0`. The full rules are in [AGENTS.md](AGENTS.md#releases).
 
 ## License
 
