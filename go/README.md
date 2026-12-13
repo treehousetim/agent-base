@@ -6,7 +6,7 @@ Drop-in agent instructions, testing workflow and tooling for a Go project. Works
 
 | Path | What it does |
 | --- | --- |
-| `AGENTS.md` | Commands, testing rules, code standards and don'ts for any agent. |
+| `AGENTS.md` | Commands, testing rules, code standards and don'ts for any agent. Installed as `.agent-base/go.md`. |
 | `CLAUDE.md` | Imports `AGENTS.md` and lists the Claude Code skills, subagent and hook. |
 | `.claude/skills/go-feature/` | Test-first workflow: failure modes, failing tests, code, E2E golden artifact, then review. |
 | `.claude/skills/go-review/` | Review and fix loop, up to 3 passes: security, invariants, testing, footguns, conventions. Asks you when it can't fix something. |
@@ -37,7 +37,7 @@ make tools
 
 `make tools` pins `staticcheck` and `govulncheck` in `go.mod` as tool dependencies, so `make check` works without global installs.
 
-To update, `git pull` in agent-base and run `install.sh go` again. See [Update](../README.md#update).
+The Go instructions are installed to `.agent-base/go.md` and imported from a managed section at the top of your `AGENTS.md`. To upgrade later, see [Upgrade](../README.md#upgrade).
 
 ## Testing layout it expects
 

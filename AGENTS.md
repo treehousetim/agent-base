@@ -4,6 +4,8 @@ Instructions for any coding agent working on agent-base itself. The kits' own in
 
 ## Releases
 
+Projects get kit changes only through releases: `install.sh` installs and upgrades to release tags, not to `main`. A change to a kit or the installer reaches projects once it's tagged.
+
 ### Version numbers
 
 Versions count releases. Each of the three segments is a single digit, 0 to 9, and the version is the release number written as `<hundreds>.<tens>.<ones>`:

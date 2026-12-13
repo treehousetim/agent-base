@@ -1,3 +1,0 @@
-Claude Code reads AGENTS.md through CLAUDE.md. If this project has no
-CLAUDE.md, create one whose first line is:
-  @AGENTS.md

@@ -6,7 +6,7 @@ Agent instructions for building user interfaces: visual patterns, status indicat
 
 | Path | What it does |
 | --- | --- |
-| `AGENTS.md` | UI rules for any agent: things to avoid in layout, color, status, decoration and copy, plus a done check. |
+| `AGENTS.md` | UI rules for any agent: things to avoid in layout, color, status, decoration and copy, plus a done check. Installed as `.agent-base/ui.md`. |
 | `manifest` | What `install.sh ui` copies, and where. |
 
 ## Add it to a project
@@ -17,9 +17,9 @@ See the [main README](../README.md) for cloning. From your project's root:
 ~/agent-base/install.sh ui
 ```
 
-If the project already has an `AGENTS.md` (for example from the `go` kit), the UI rules go to `agent-rules/ui.md` and are linked from your `AGENTS.md`.
+The UI rules are installed to `.agent-base/ui.md` and imported from a managed section at the top of your `AGENTS.md`, next to any other kits. To upgrade later, see [Upgrade](../README.md#upgrade).
 
-Claude Code loads `AGENTS.md` only when `CLAUDE.md` imports it with `@AGENTS.md`. The `go` kit's `CLAUDE.md` already does; otherwise add that line yourself.
+Claude Code loads `AGENTS.md` only when `CLAUDE.md` imports it with `@AGENTS.md`. The `go` kit's `CLAUDE.md` already does; if your project has no such import, the installer tells you how to add it.
 
 ## Credit
 
