@@ -7,6 +7,7 @@ Reusable coding-agent setups, one kit per language. A kit gives a project agent 
 | Kit | For |
 | --- | --- |
 | [`go`](go/README.md) | Go projects: test-first feature workflow, review-and-fix loop with security checks, E2E golden artifacts, Makefile. |
+| [`ui`](ui/README.md) | Any project with a user interface: layout, color, status, decoration and copy patterns to avoid. Install alongside a language kit. |
 
 ## Install
 
