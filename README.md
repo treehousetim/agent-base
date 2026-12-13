@@ -61,6 +61,10 @@ Create a folder named for the kit with:
 - optionally `post-install.txt`, printed after installing,
 - a `README.md` describing the kit.
 
+## Versions
+
+Releases are tagged `v<version>` on GitHub. The version counts releases, one digit per segment: the 1st release is `0.0.1`, the 10th is `0.1.0`, and the 100th is `1.0.0`. The full rules are in [AGENTS.md](AGENTS.md#releases).
+
 ## License
 
 [MIT](LICENSE)
