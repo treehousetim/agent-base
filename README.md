@@ -1,6 +1,6 @@
 # agent-base
 
-Short, always-on instructions for coding agents, in plain text. One base file for every project, plus small optional modules for a language or an area of work. They go in your project's `AGENTS.md`, which Codex, Grok, Gemini and Claude Code can all read.
+Short, always-on instructions for coding agents. One base file for every project, plus small optional modules for a language or an area of work. They go in your project's `AGENTS.md`, which Codex, Grok, Gemini and Claude Code can all read.
 
 You can install them by hand, by copying text, or with `base`, a small command that also keeps them up to date.
 
