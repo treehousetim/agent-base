@@ -1,127 +1,88 @@
 # agent-base
 
-Reusable coding-agent setups, one kit per language. A kit gives a project agent instructions (`AGENTS.md`, readable by any coding agent), Claude Code skills, subagents and hooks, a testing workflow, and the tooling to back it up.
+Short, always-on instructions for coding agents, in plain text. One base file for every project, plus small optional modules for a language or an area of work. They go in your project's `AGENTS.md`, which Codex, Grok, Gemini and Claude Code can all read.
 
-## Kits
+There is nothing to run. Installing is copying text.
 
-| Kit | For |
+## What's here
+
+| File | For |
 | --- | --- |
-| [`go`](go/README.md) | Go projects: test-first feature workflow, review-and-fix loop with security checks, E2E golden artifacts, Makefile. |
-| [`ui`](ui/README.md) | Any project with a user interface: layout, color, status, decoration and copy patterns to avoid. Install alongside a language kit. |
+| [`base.md`](base.md) | Every project: how to work, tests, verifying before claiming done, security, dependencies, commits, writing. |
+| [`lang/go.md`](lang/go.md) | Go. |
+| [`lang/php.md`](lang/php.md) | PHP. |
+| [`lang/typescript.md`](lang/typescript.md) | TypeScript. |
+| [`area/security.md`](area/security.md) | Apps with sign-in, personal data or public exposure. Adds to the security rules in `base.md`. |
+| [`area/ui.md`](area/ui.md) | User interfaces: layout, color, status, decoration and copy patterns to avoid. |
+| [`start.md`](start.md) | A one-time directive for starting a new project. Not part of `AGENTS.md`. |
+| [`extras/`](extras/README.md) | Optional skills, subagents, hooks and tooling for particular stacks and agents. |
 
 ## Install
 
-There are two ways to use a kit. Both give the project the same files.
-
-- **Manual:** download a release and copy the files yourself. No git and no installer; you decide where everything goes, and you update by hand.
-- **Automatic:** a script installs kits, tracks their versions, and upgrades them later without overwriting your edits.
-
-### Manual install
-
-1. Download a release from the [releases page](https://github.com/treehousetim/agent-base/releases), using the source code archive, and unpack it.
-2. Copy the files listed in the kit's `manifest` into your project. Each line is `<file in the kit> <path in your project>`; `require` lines name files your project must already have.
-3. Add the kit's `AGENTS.md` to your project's agent instructions. Paste it into your `AGENTS.md`, or save it as its own file and link to it from there.
-4. Make sure Claude Code can see it: your `CLAUDE.md` needs an `@AGENTS.md` line, and a separate instructions file needs its own `@path` line in `AGENTS.md`.
-
-To update, download a newer release and compare its kit files with yours.
-
-### Automatic install and updates
-
-Clone once, anywhere:
+Get the files: clone the repository, or download a release from the [releases page](https://github.com/treehousetim/agent-base/releases) and unpack it.
 
 ```bash
 git clone https://github.com/treehousetim/agent-base.git ~/agent-base
 ```
 
-Then from your project's root, install a kit by name. You get the latest release:
+Then, from your project's root, join `base.md` and the modules you want into `AGENTS.md`:
 
 ```bash
-~/agent-base/install.sh go
+cat ~/agent-base/base.md ~/agent-base/lang/go.md ~/agent-base/area/ui.md > AGENTS.md
 ```
 
-To install a specific version, add it after `@`:
+If the project already has an `AGENTS.md`, put the new text above your own:
 
 ```bash
-~/agent-base/install.sh go@v0.0.1
+cat ~/agent-base/base.md ~/agent-base/lang/go.md AGENTS.md > AGENTS.new && mv AGENTS.new AGENTS.md
 ```
 
-Run it with no arguments to list the kits.
+Add your project's own notes below the modules. Where they differ from the base instructions, your notes win.
 
-#### What it puts in your project
+### Make sure your agents read it
 
-- **The kit's files** (`CLAUDE.md`, `Makefile`, `.claude/` skills and hooks, and so on) at the paths in the kit's `manifest`.
-- **`.agent-base/`**, with three files per kit:
-  - `<kit>.md`: the kit's agent instructions,
-  - `<kit>.version`: the version installed,
-  - `<kit>.sums`: hashes of the kit files installed, so later runs know which files are the kit's.
-- **A managed section at the very top of `AGENTS.md`** that lists each kit with its version and imports its instructions. It's marked as managed by agent-base, and the installer rewrites only that section. If the project has no `AGENTS.md`, the installer creates one.
+| Agent | What it needs |
+| --- | --- |
+| Codex | Nothing. It reads `AGENTS.md`. |
+| Grok Build | Nothing. It reads `AGENTS.md`. |
+| Claude Code | A `CLAUDE.md` containing the line `@AGENTS.md`. |
+| Gemini CLI | `AGENTS.md` listed in `context.fileName` in `.gemini/settings.json`. |
 
-For example:
+### Update
 
-```markdown
-<!-- agent-base:start -->
-## agent-base kits
+Get a newer release, replace the module text at the top of your `AGENTS.md` with the same `cat` line, and review the change with `git diff` before committing.
 
-This section is managed by [agent-base](https://github.com/treehousetim/agent-base). Its installer rewrites it, so make changes outside it.
+## Starting a new project
 
-These kit instructions are part of this project's agent instructions. Read them before working.
+In an empty folder, tell your agent:
 
-- [go v0.0.2](.agent-base/go.md)
-- [ui v0.0.2](.agent-base/ui.md)
+> Read ~/agent-base/start.md and begin.
 
-@.agent-base/go.md
-@.agent-base/ui.md
-<!-- agent-base:end -->
-```
+It interviews you, proposes a stack and waits for your approval, writes the project's `AGENTS.md` from these files, and builds a tested foundation one checked step at a time. No application code ships with agent-base: the agent builds the foundation in the stack you choose.
 
-The links are for any agent; the `@` lines are Claude Code imports.
+## Moving from v0.0.2 or earlier
 
-#### What it does with your existing files
+Those versions installed kits with `install.sh`. The installer and the `go` and `ui` kits are gone; their instructions are now `lang/go.md` and `area/ui.md`.
 
-- **Files you already had** (your own `CLAUDE.md`, `Makefile`, `.claude/settings.json`, and so on) are never overwritten. They're skipped and listed so you can merge by hand.
-- **Your own `AGENTS.md` content** is kept. The managed section goes above it.
-- **No `CLAUDE.md`, or one that doesn't import `AGENTS.md`**: you get a warning with the line to add (`@AGENTS.md`) and a command that adds it. Claude Code reads `AGENTS.md` only through that import.
+1. In your `AGENTS.md`, replace the old instructions with the output of the `cat` line above:
+   - installed with v0.0.2: the section between `<!-- agent-base:start -->` and `<!-- agent-base:end -->`,
+   - installed with v0.0.1: the Go instructions, or the "Linked instructions" section.
+2. Delete `.agent-base/`, and `agent-rules/` if you have it.
+3. Keep everything else. Your `Makefile`, `.claude/` files and `internal/testkit/golden.go` are unchanged, and now live in [`extras/go`](extras/README.md).
 
-Commit `.agent-base/` and `AGENTS.md` along with the kit files, so the next person to run the installer gets the same result.
+The old installer is still in the `v0.0.2` tag.
 
-#### Upgrade
+## Writing a module
 
-Pull agent-base, so you have the latest installer, then upgrade every kit in your project to the latest release:
-
-```bash
-git -C ~/agent-base pull
-```
-
-```bash
-~/agent-base/install.sh upgrade
-```
-
-To move one kit to a specific version, up or down, install that version: `~/agent-base/install.sh go@v0.0.2`. Kit files are read from the clone's git history at that version, so your clone stays on its branch.
-
-On every run, the installer:
-
-- **installs new kit files**,
-- **updates kit files you haven't changed** to the new version,
-- **keeps kit files you've edited or deleted** as you have them, and lists each one with a command to show the kit's version, once per kit change,
-- **never touches your own files.**
-
-Projects installed with v0.0.1 are moved to this layout on their first upgrade: the kit instructions in `AGENTS.md` or `agent-rules/<kit>.md` move to `.agent-base/<kit>.md`, and the old "Linked instructions" links are removed. If you edited those instructions, they're kept where they are and listed, so you can merge them by hand.
-
-Either way, review what changed before you commit, especially `.claude/hooks/` and `.claude/settings.json`: hooks run commands, and settings grant permissions.
-
-## Adding a kit
-
-Create a folder named for the kit with:
-
-- the files to install,
-- an `AGENTS.md` with the kit's agent instructions. It always installs to `.agent-base/<kit>.md`, so don't list it in the manifest,
-- a `manifest` listing the other files: one `<src> <dest>` pair per line, plus optional `require <path>` lines for files the project must already have (see [`go/manifest`](go/manifest)),
-- optionally `post-install.txt`, printed after installing,
-- a `README.md` describing the kit.
+A module is one Markdown file of up to 30 lines, in `lang/` for a language, `stack/` for a framework, or `area/` for a concern that cuts across the code. The rules for what belongs in one are in [AGENTS.md](AGENTS.md).
 
 ## Versions
 
-Releases are tagged `v<version>` on GitHub. Manual installs download them, and the installer installs and upgrades to them. The version counts releases, one digit per segment: the 1st release is `0.0.1`, the 10th is `0.1.0`, and the 100th is `1.0.0`. The full rules are in [AGENTS.md](AGENTS.md#releases).
+Releases are tagged `v<version>` on GitHub. The version counts releases, one digit per segment: the 1st release is `0.0.1`, the 10th is `0.1.0`, and the 100th is `1.0.0`. The full rules are in [AGENTS.md](AGENTS.md#releases).
+
+## Credit
+
+The list in `area/ui.md` is adapted from [birep's gist](https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb).
 
 ## License
 

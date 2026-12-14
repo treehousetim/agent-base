@@ -1,5 +1,0 @@
-# Read by ../install.sh.
-# "<src> <dest>"    copy this kit file to that project path
-# The kit's AGENTS.md is not listed: it always installs to
-# .agent-base/<kit>.md, imported from the top of the project's AGENTS.md.
-

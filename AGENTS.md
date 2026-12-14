@@ -1,10 +1,21 @@
 # Agent instructions (agent-base)
 
-Instructions for any coding agent working on agent-base itself. The kits' own instructions are in each kit folder (for example `go/AGENTS.md`) and are installed into other projects; they don't apply here.
+Instructions for any coding agent working on agent-base itself. `base.md`, `start.md` and the files in `lang/`, `stack/` and `area/` are the product: text that goes into other projects. They don't apply here.
+
+## Writing modules
+
+- `base.md` names no language or framework. Keep it under about 60 lines.
+- A module is one file of up to 30 lines. Shorter is fine.
+- A rule earns its line only if it changes what an agent does. Leave out advice a capable agent follows anyway.
+- A module doesn't repeat `base.md`. A language module says how to follow the base rules with that language's tools.
+- State the rule for a new project. For a choice that depends on an existing project, have the agent raise it with the person and leave the decision to them. Don't give advice on how to decide.
+- Modules stand alone: none requires another.
+- Don't assume anything in `extras/` is installed.
+- Use plain words and concrete rules. Name the function, flag or command.
 
 ## Releases
 
-Projects get kit changes only through releases: `install.sh` installs and upgrades to release tags, not to `main`. A change to a kit or the installer reaches projects once it's tagged.
+Projects copy these files from a release, so a change reaches them once it's tagged.
 
 ### Version numbers
 

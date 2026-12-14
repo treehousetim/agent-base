@@ -9,7 +9,7 @@ Follow these steps in order. Don't write implementation code before step 4.
 
 ## 1. Locate the area
 
-- Find the package(s) the change belongs in, following the layering in `AGENTS.md` (handler → service → store).
+- Find the package(s) the change belongs in, keeping business rules out of code that handles input, output or storage (in a web service: handler → service → store).
 - Read the existing tests in those packages. Note how they're structured and which helpers they use; match them.
 - Name the area. It's the `AREA` you'll pass to `make test-area` and `make e2e`.
 
@@ -44,7 +44,7 @@ A feature is complex if it spans more than one layer or service, involves a mult
 
 - Add a file with `//go:build e2e` named for the area, with a test `TestE2E<Area><Feature>`.
 - Drive the feature through its real entry point (HTTP handler via `httptest`, CLI, or public API), with real wiring where practical.
-- End with a verifiable, repeatable artifact: call `testkit.GoldenJSON(t, "<area>/<feature>.json", result)` for structured output, or `testkit.Golden(t, name, bytes)` for raw output (the helper lives in `internal/testkit`, copied from the kit's `templates/testkit/`). Normalize anything nondeterministic (timestamps, IDs, ordering) before writing.
+- End with a verifiable, repeatable artifact: call `testkit.GoldenJSON(t, "<area>/<feature>.json", result)` for structured output, or `testkit.Golden(t, name, bytes)` for raw output (the helper lives in `internal/testkit`). Normalize anything nondeterministic (timestamps, IDs, ordering) before writing.
 - Generate it with `make e2e-update AREA=<Area>`, **read the generated file** to confirm it's correct, then run `make e2e AREA=<Area>` to confirm it reproduces.
 
 ## 6. Review

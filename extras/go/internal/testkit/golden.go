@@ -1,5 +1,4 @@
-// Package testkit holds shared test helpers. Copy it into your project
-// (for example internal/testkit) and import it from tests.
+// Package testkit holds shared test helpers. Import it from tests.
 package testkit
 
 import (
