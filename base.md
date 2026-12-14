@@ -7,6 +7,7 @@ For any coding agent working in this project. Where the project's own notes furt
 - Read the code around a change before making it. Match the patterns, names and structure already there.
 - Make the smallest change that does the job. Don't refactor, rename or reformat what the task didn't ask for.
 - Ask before deciding anything the request doesn't settle and that is costly to undo: product behavior, the data model, public interfaces, new dependencies.
+- If no one can be reached to ask, take the most conservative option and record it as an open question.
 - Never invent an API, flag, file or config key. Check that it exists. If you can't check, say so.
 - Build, test and check with the project's own commands (Makefile, scripts, package tasks). If one is missing, add it instead of running tools ad hoc.
 
@@ -21,9 +22,8 @@ For any coding agent working in this project. Where the project's own notes furt
 
 ## Done means verified
 
-- Run the project's full check (tests, lint, format, static analysis) before saying work is done.
-- Report what you ran and what happened. If something failed or wasn't run, say so plainly.
-- Don't claim something works because the code looks right. Run it.
+- Run the project's full check (tests, lint, format, static analysis) before saying work is done. Code that looks right isn't verified until it has run.
+- Report what you ran and what happened. If something failed, wasn't run or couldn't be run, say so plainly, and say what you did instead.
 
 ## Security
 
@@ -43,8 +43,9 @@ For any coding agent working in this project. Where the project's own notes furt
 ## Changes and history
 
 - One logical change per commit, with a message that says what changed and why.
-- Never commit secrets, generated output you haven't read, or unrelated files.
-- Don't commit, push, deploy, run migrations, or change anything on a shared or production system unless asked.
+- Never commit generated output you haven't read, or unrelated files.
+- Commit only when asked. A project directive that says to commit counts as being asked.
+- Don't push, deploy, or change a shared or production system or its data, migrations included, unless asked.
 - Database changes go through migrations: one change each, safe to run twice.
 
 ## Writing
