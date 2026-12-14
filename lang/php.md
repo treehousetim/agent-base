@@ -2,7 +2,8 @@
 
 - **Types:** `declare(strict_types=1);` in every file. Type every parameter, return and property. Avoid `mixed`.
 - **Style and layout:** PSR-12, PSR-4 autoloading through Composer, one class per file, no logic at file level outside entry points.
-- **Tooling:** the check command runs a formatter (PHP-CS-Fixer or Pint), static analysis (PHPStan or Psalm at a strict level), the tests (PHPUnit or Pest) and `composer audit`. Commit `composer.lock`.
+- **Tooling:** the check command runs a formatter (PHP-CS-Fixer or Pint), static analysis (PHPStan or Psalm), the tests (PHPUnit or Pest) and `composer audit`. Commit `composer.lock`.
+- **Static analysis level:** a new project runs it at the strictest level. In an existing project, tell the person they may want to tune the level, and leave the choice to them.
 - **Modern PHP:** `readonly` properties, enums instead of string constants, `match` instead of `switch`, constructor promotion, `DateTimeImmutable` in UTC, `mb_*` functions for user text.
 - **Comparisons:** always `===` and `!==`, and `in_array($x, $list, true)`. Don't rely on truthiness: `"0"`, `""` and `[]` are all falsy.
 - **Errors:** throw specific exceptions. Never use `@` to suppress, and never catch `\Throwable` just to ignore it. Turn warnings into exceptions, and keep `display_errors` off in production.
