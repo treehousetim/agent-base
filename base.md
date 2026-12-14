@@ -1,6 +1,4 @@
-# Base instructions
-
-For any coding agent working in this project. Where the project's own notes further down differ from these, the project's notes win.
+Where the project's own notes differ from these instructions, the project's notes win.
 
 ## How to work
 

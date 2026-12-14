@@ -7,6 +7,7 @@ Instructions for any coding agent working on agent-base itself. `base.md`, `star
 - `base.md` names no language or framework. Keep it under about 60 lines.
 - A module is one file of up to 30 lines. Shorter is fine.
 - A rule earns its line only if it changes what an agent does. Leave out advice a capable agent follows anyway.
+- Every word is read in every session. No sentence saying what a module is or who it's for, and no heading that only groups. A module keeps its title, which says what its rules apply to; `base.md` has none.
 - A module doesn't repeat `base.md`. A language module says how to follow the base rules with that language's tools.
 - State the rule for a new project. For a choice that depends on an existing project, have the agent raise it with the person and leave the decision to them. Don't give advice on how to decide.
 - Modules stand alone: none requires another.

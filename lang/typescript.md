@@ -7,8 +7,8 @@
 - **Async:** every promise is awaited, returned or explicitly handled. No `async` callbacks in `forEach`. Use `Promise.all` for independent work. A caught error is `unknown`: narrow it before using it.
 - **Null handling:** `??` instead of `||` for defaults. Optional chaining doesn't replace handling the missing case.
 - **Modules:** ES modules, `import type` for types, no circular imports. Follow the project's export style.
-- **Tooling:** the check command runs `tsc --noEmit`, ESLint with type-aware `typescript-eslint` rules, the formatter, the tests and `npm audit`. Commit the lockfile, and install with `npm ci` in CI.
-- **Security in TypeScript:**
+- **Tooling:** the check command runs `tsc --noEmit`, ESLint with type-aware `typescript-eslint` rules, the formatter, the tests and `npm audit`. Install with `npm ci` in CI.
+- **Security:**
   - Never pass user data to `innerHTML`, `dangerouslySetInnerHTML`, `eval` or `new Function`.
   - `crypto.randomUUID()` or `crypto.getRandomValues()` for tokens, never `Math.random()`.
   - `execFile` with an argument array, never `exec` with a built string.
