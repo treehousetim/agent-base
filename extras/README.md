@@ -22,7 +22,7 @@ From your project's root:
 cp -Rn ~/agent-base/extras/go/. .
 ```
 
-`-n` keeps any file you already have, such as your own `Makefile` or `.claude/settings.json`. Merge those by hand. Then pin the linters as tool dependencies:
+`-n` keeps any file you already have, such as your own `Makefile` or `.claude/settings.json`. Merge those by hand. On macOS, `cp` reports an error when it skips a file; the other files are still copied. Then pin the linters as tool dependencies:
 
 ```bash
 make tools
