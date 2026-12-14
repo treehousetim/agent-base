@@ -13,9 +13,19 @@ Instructions for any coding agent working on agent-base itself. `base.md`, `star
 - Don't assume anything in `extras/` is installed.
 - Use plain words and concrete rules. Name the function, flag or command.
 
+## The `base` command
+
+The Go code in `cmd/base` and `internal/cli` installs the modules into a project's `AGENTS.md`. `lang/go.md` and `base.md` do apply to this code.
+
+- `make check` runs everything CI runs: format check, `go vet`, `staticcheck`, `govulncheck`, the unit tests and the end-to-end test.
+- Write the test first. `internal/cli/cli_test.go` opens with the list of ways the command can fail; add to it before adding a case.
+- The end-to-end test compares against golden files in `internal/cli/testdata/e2e/`. Refresh them with `make e2e-update` and read the diff before committing.
+- The command never changes text outside its markers, and never writes to an `AGENTS.md` whose markers it can't follow. Keep a test for both when changing how the file is written.
+- The modules are embedded by `embed.go`. A new module folder must be added to its pattern, and to `groups` in `internal/cli/cli.go`.
+
 ## Releases
 
-Projects copy these files from a release, so a change reaches them once it's tagged.
+A release carries the module text and the `base` binaries built from the same commit, so a change reaches projects once it's tagged.
 
 ### Version numbers
 
@@ -35,6 +45,7 @@ To find the next version, add 1 to the last digit. If a digit goes past 9, set i
 
 1. Find the latest tag: `git tag -l 'v*' --sort=-v:refname | head -1`. With no tags, the next version is `0.0.1`.
 2. Work out the next version with the rule above.
-3. Make sure `main` is clean and pushed.
+3. Make sure `main` is clean and pushed, and that `make check` passes.
 4. Tag and push: `git tag -a v<version> -m "v<version>"`, then `git push origin v<version>`.
 5. Publish it: `gh release create v<version> --title v<version> --notes "<notes>"`. The notes list what changed since the previous tag, in plain words, one bullet per change.
+6. Publishing starts the `release` workflow, which builds `base` for macOS, Linux and Windows and attaches the binaries to the release. Check that it finished and that the binaries are there.

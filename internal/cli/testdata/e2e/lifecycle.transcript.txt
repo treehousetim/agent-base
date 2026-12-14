@@ -1,0 +1,95 @@
+$ base init go    (base v0.0.1)
+base: added v0.0.1
+go: added v0.0.1
+
+Created CLAUDE.md, so Claude Code reads AGENTS.md.
+[exit 0]
+
+$ base add ui    (base v0.0.1)
+ui: added v0.0.1
+[exit 0]
+
+$ base status    (base v0.0.1)
+  base             v0.0.1     current
+  go               v0.0.1     current
+  ui               v0.0.1     current
+
+Module text: 9 lines. This is base v0.0.1.
+
+Agents:
+  Codex, Grok   read AGENTS.md on their own
+  Claude Code   CLAUDE.md imports AGENTS.md
+  Gemini CLI    won't read it unless context.fileName in .gemini/settings.json names AGENTS.md
+[exit 0]
+
+(the person adds a rule to the ui module by hand)
+
+$ base status    (base v0.0.2)
+  base             v0.0.1     current
+  go               v0.0.1     update available
+  ui               v0.0.1     edited
+
+Module text: 10 lines. This is base v0.0.2.
+
+Agents:
+  Codex, Grok   read AGENTS.md on their own
+  Claude Code   CLAUDE.md imports AGENTS.md
+  Gemini CLI    won't read it unless context.fileName in .gemini/settings.json names AGENTS.md
+[exit 0]
+
+$ base diff    (base v0.0.2)
+go: "-" lines are in your AGENTS.md, "+" lines are in base v0.0.2
+  # Go
+  
+  - Use gofmt.
++ - Run go vet.
+
+ui: "-" lines are in your AGENTS.md, "+" lines are in base v0.0.2
+  # UI
+  
+  - No emoji.
+- - My own rule.
+
+[exit 0]
+
+$ base upgrade    (base v0.0.2)
+go: v0.0.1 -> v0.0.2
+ui: kept. You edited it. To see the difference: base diff ui
+[exit 0]
+
+$ base add php cobol    (base v0.0.2)
+base: there is no module named "cobol". Modules: base, go, php, ui
+[exit 2]
+
+$ base add php    (base v0.0.2)
+php: added v0.0.2
+[exit 0]
+
+$ base remove ui    (base v0.0.2)
+base: ui has your edits, so nothing was changed. To see them: base diff ui. To remove it anyway: base remove --force ui
+[exit 1]
+
+$ base remove --force ui    (base v0.0.2)
+ui: removed
+[exit 0]
+
+$ base list    (base v0.0.2)
+  base             -      installed v0.0.1
+  go               lang   installed v0.0.2
+  php              lang   installed v0.0.2
+  ui               area
+[exit 0]
+
+$ base status    (base v0.0.2)
+  base             v0.0.1     current
+  go               v0.0.2     current
+  php              v0.0.2     current
+
+Module text: 10 lines. This is base v0.0.2.
+
+Agents:
+  Codex, Grok   read AGENTS.md on their own
+  Claude Code   CLAUDE.md imports AGENTS.md
+  Gemini CLI    won't read it unless context.fileName in .gemini/settings.json names AGENTS.md
+[exit 0]
+

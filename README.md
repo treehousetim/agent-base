@@ -2,7 +2,7 @@
 
 Short, always-on instructions for coding agents, in plain text. One base file for every project, plus small optional modules for a language or an area of work. They go in your project's `AGENTS.md`, which Codex, Grok, Gemini and Claude Code can all read.
 
-There is nothing to run. Installing is copying text.
+You can install them by hand, by copying text, or with `base`, a small command that also keeps them up to date.
 
 ## What's here
 
@@ -16,10 +16,61 @@ There is nothing to run. Installing is copying text.
 | [`area/ui.md`](area/ui.md) | User interfaces: layout, color, status, decoration and copy patterns to avoid. |
 | [`start.md`](start.md) | A one-time directive for starting a new project. Not part of `AGENTS.md`. |
 | [`extras/`](extras/README.md) | Optional skills, subagents, hooks and tooling for particular stacks and agents. |
+| [`cmd/base`](cmd/base) | The `base` command. |
 
-## Install
+## Install with `base`
 
-Get the files: clone the repository, or download a release from the [releases page](https://github.com/treehousetim/agent-base/releases) and unpack it.
+`base` adds modules to your `AGENTS.md`, shows what's installed, and upgrades modules without touching your own text or your edits.
+
+Get it with Go:
+
+```bash
+go install github.com/treehousetim/agent-base/cmd/base@latest
+```
+
+Or download the binary for your system from the [releases page](https://github.com/treehousetim/agent-base/releases) and put it on your `PATH`.
+
+Then, from your project's root:
+
+```bash
+base init go ui
+```
+
+That adds the base instructions and the modules you named to the top of `AGENTS.md`, above anything already there, and creates a `CLAUDE.md` that imports it if you have none.
+
+| Command | What it does |
+| --- | --- |
+| `base init [module...]` | Adds the base instructions, plus any modules named. |
+| `base add <module...>` | Adds modules. |
+| `base remove <module...>` | Removes modules. |
+| `base list` | Shows every module and which are installed. |
+| `base status` | Shows installed modules, whether each is current, edited or has an update, and whether your agents will read the file. |
+| `base diff [module...]` | Compares installed modules with the ones in your version of `base`. |
+| `base upgrade [module...]` | Updates modules you haven't edited. |
+| `base start` | Prints the directive for starting a new project. |
+
+### How it keeps track
+
+Each module sits in `AGENTS.md` between two marker lines:
+
+```markdown
+<!-- base:go v0.0.3 1a2b3c4d5e6f -->
+# Go
+...
+<!-- /base:go -->
+```
+
+The opening marker records the version the text came from and a hash of it. Nothing else is stored, so there is no extra file to commit.
+
+- **Text outside the markers is yours.** `base` never changes it.
+- **A module you edited is kept.** `upgrade` and `remove` leave it alone and say so. `base diff` shows your changes, and `--force` overrides.
+- **Markers must stay on their own lines.** If one is deleted or damaged, `base` reports the line and changes nothing until you fix it.
+
+The modules are built into the `base` binary. To get newer ones, install a newer `base`, then run `base upgrade`. If someone else upgraded the project with a newer `base` than yours, yours tells you to update and leaves those modules alone.
+
+## Install by hand
+
+Get the files: clone the repository, or download a release and unpack it.
 
 ```bash
 git clone https://github.com/treehousetim/agent-base.git ~/agent-base
@@ -37,9 +88,15 @@ If the project already has an `AGENTS.md`, put the new text above your own:
 cat ~/agent-base/base.md ~/agent-base/lang/go.md AGENTS.md > AGENTS.new && mv AGENTS.new AGENTS.md
 ```
 
+To update, get a newer release, replace the module text with the same `cat` line, and review the change with `git diff`.
+
+Text installed this way has no markers, so `base` doesn't know about it. Use one way or the other in a project.
+
+## After installing
+
 Add your project's own notes below the modules. Where they differ from the base instructions, your notes win.
 
-### Make sure your agents read it
+Make sure your agents read the file. `base status` checks the last two for you.
 
 | Agent | What it needs |
 | --- | --- |
@@ -48,15 +105,13 @@ Add your project's own notes below the modules. Where they differ from the base 
 | Claude Code | A `CLAUDE.md` containing the line `@AGENTS.md`. |
 | Gemini CLI | `AGENTS.md` listed in `context.fileName` in `.gemini/settings.json`. |
 
-### Update
-
-Get a newer release, replace the module text at the top of your `AGENTS.md` with the same `cat` line, and review the change with `git diff` before committing.
-
 ## Starting a new project
 
 In an empty folder, tell your agent:
 
 > Read ~/agent-base/start.md and begin.
+
+Without a clone, `base start` prints the directive so you can paste it.
 
 It interviews you, proposes a stack and waits for your approval, writes the project's `AGENTS.md` from these files, and builds a tested foundation one checked step at a time. No application code ships with agent-base: the agent builds the foundation in the stack you choose.
 
@@ -64,7 +119,7 @@ It interviews you, proposes a stack and waits for your approval, writes the proj
 
 Those versions installed kits with `install.sh`. The installer and the `go` and `ui` kits are gone; their instructions are now `lang/go.md` and `area/ui.md`.
 
-1. In your `AGENTS.md`, replace the old instructions with the output of the `cat` line above:
+1. In your `AGENTS.md`, delete the old instructions, then run `base init go` (add `ui` if you had the `ui` kit). The old instructions are:
    - installed with v0.0.2: the section between `<!-- agent-base:start -->` and `<!-- agent-base:end -->`,
    - installed with v0.0.1: the Go instructions, or the "Linked instructions" section.
 2. Delete `.agent-base/`, and `agent-rules/` if you have it.
