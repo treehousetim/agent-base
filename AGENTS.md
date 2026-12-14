@@ -12,7 +12,8 @@ Instructions for any coding agent working on agent-base itself. `base.md`, `star
 - State the rule for a new project. For a choice that depends on an existing project, have the agent raise it with the person and leave the decision to them. Don't give advice on how to decide.
 - Modules stand alone: none requires another.
 - Don't assume anything in `extras/` is installed.
-- Use plain words and concrete rules. Name the function, flag or command.
+- Write concrete rules. Name the function, flag or command.
+- Don't state the obvious. A qualifier such as "plainly", "clearly", "properly" or "carefully" tells the agent nothing: cut it, or replace it with what to do.
 
 ## The `base` command
 
@@ -48,5 +49,5 @@ To find the next version, add 1 to the last digit. If a digit goes past 9, set i
 2. Work out the next version with the rule above.
 3. Make sure `main` is clean and pushed, and that `make check` passes.
 4. Tag and push: `git tag -a v<version> -m "v<version>"`, then `git push origin v<version>`.
-5. Publish it: `gh release create v<version> --title v<version> --notes "<notes>"`. The notes list what changed since the previous tag, in plain words, one bullet per change.
+5. Publish it: `gh release create v<version> --title v<version> --notes "<notes>"`. The notes list what changed since the previous tag, one bullet per change.
 6. Publishing starts the `release` workflow, which builds `base` for macOS, Linux and Windows and attaches the binaries to the release. Check that it finished and that the binaries are there.

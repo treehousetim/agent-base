@@ -13,7 +13,7 @@ Every visual choice should communicate state, hierarchy, or meaning. If it doesn
 - Decorative icons that add color but no meaning.
 - Emoji prefixes on headers, navigation, buttons, or bullets.
 - Context leakage: UI copy that mentions the backend, architecture, build tools, client-side processing, prompts, or internal state. Write about what the user is doing, not how the app does it.
-- Performative marketing copy: Elevate, Supercharge, Unleash, Streamline, Empower, Unlock, Transform, "command center", "cutting-edge", and the like. Say plainly what the thing does.
+- Performative marketing copy: Elevate, Supercharge, Unleash, Streamline, Empower, Unlock, Transform, "command center", "cutting-edge", and the like. Say what the thing does.
 - Empty taglines, button labels repeated by an explanation next to them, or instructional labels on disabled buttons.
 
 ## Before calling UI work done
