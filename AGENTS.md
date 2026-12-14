@@ -13,6 +13,7 @@
 - Modules stand alone: none requires another.
 - Don't assume anything in `extras/` is installed.
 - Write concrete rules. Name the function, flag or command.
+- In every Markdown file here: don't say a thing is short, clear or plain. Make it so.
 
 ## The `base` command
 
