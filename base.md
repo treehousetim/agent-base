@@ -9,6 +9,7 @@ For any coding agent working in this project. Where the project's own notes furt
 - Ask before deciding anything the request doesn't settle and that is costly to undo: product behavior, the data model, public interfaces, new dependencies.
 - If no one can be reached to ask, take the most conservative option and record it as an open question.
 - Never invent an API, flag, file or config key. Check that it exists. If you can't check, say so.
+- Keep business rules out of code that handles input, output or storage, so they can be tested alone.
 - Build, test and check with the project's own commands (Makefile, scripts, package tasks). If one is missing, add it instead of running tools ad hoc.
 
 ## Tests

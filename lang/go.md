@@ -6,7 +6,6 @@
 - **Context:** the first parameter of anything doing I/O, passed through every call, never stored in a struct, never replaced with `context.Background()` mid-request.
 - **Concurrency:** every goroutine has an exit path. Never copy a mutex or `WaitGroup`. Only the sender closes a channel. Prefer `errgroup` for fan-out.
 - **Resources:** `defer` the close right after the error check. Check `rows.Err()` after iterating. No `defer` inside a loop over many items.
-- **Layers:** handlers parse, validate and respond. Business rules live in services. SQL lives in stores.
 - **HTTP:** no `http.DefaultClient` or client without a timeout. Servers set `ReadHeaderTimeout`. Limit request bodies with `http.MaxBytesReader`. Check the status before decoding a response.
 - **Security in Go:**
   - `html/template`, never `text/template`, for HTML; never convert user data to `template.HTML`.
