@@ -1,22 +1,19 @@
 # agent-base
 
-Short, always-on instructions for coding agents. One base file for every project, plus small optional modules for a language or an area of work. They go in your project's `AGENTS.md`, which Codex, Grok, Gemini and Claude Code can all read.
+Short, always-on instructions for coding agents. One base file for every project, plus optional modules for a language or an area of work. They go in your project's `AGENTS.md`, which Codex, Grok, Gemini and Claude Code can all read.
 
-You can install them by hand, by copying text, or with `base`, a small command that also keeps them up to date.
+You can install them by hand, by copying text, or with the `base` command, which also keeps them up to date.
 
 ## What's here
 
 | File | For |
 | --- | --- |
 | [`base.md`](base.md) | Every project: how to work, tests, verifying before claiming done, security, dependencies, commits, writing. |
-| [`lang/go.md`](lang/go.md) | Go. |
-| [`lang/php.md`](lang/php.md) | PHP. |
-| [`lang/typescript.md`](lang/typescript.md) | TypeScript. |
-| [`area/security.md`](area/security.md) | Apps with sign-in, personal data or public exposure. Adds to the security rules in `base.md`. |
+| `lang/` | [Go](lang/go.md), [PHP](lang/php.md), [TypeScript](lang/typescript.md). |
+| [`area/security.md`](area/security.md) | Apps with sign-in, personal data or public exposure. |
 | [`area/ui.md`](area/ui.md) | User interfaces: layout, color, status, decoration and copy patterns to avoid. |
 | [`start.md`](start.md) | A one-time directive for starting a new project. Not part of `AGENTS.md`. |
 | [`extras/`](extras/README.md) | Optional skills, subagents, hooks and tooling for particular stacks and agents. |
-| [`cmd/base`](cmd/base) | The `base` command. |
 
 ## Install with `base`
 

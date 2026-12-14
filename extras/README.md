@@ -1,6 +1,6 @@
 # Extras
 
-Optional additions to the always-on instructions. Each folder mirrors a project's root, so installing one means copying it in. Nothing here is needed for the modules to work.
+Optional additions to the always-on instructions. Each folder mirrors a project's root, so installing one means copying it in.
 
 ## go
 

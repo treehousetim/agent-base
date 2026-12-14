@@ -2,6 +2,13 @@
 
 Instructions for any coding agent working on agent-base itself. `base.md`, `start.md` and the files in `lang/`, `stack/` and `area/` are the product: text that goes into other projects. They don't apply here.
 
+## Writing
+
+For everything written here: modules, READMEs, command output, comments and commit messages.
+
+- Don't state the obvious. A qualifier such as "plainly", "clearly", "properly", "small" or "in plain text" tells the reader nothing: cut it, or replace it with the fact.
+- Cut a sentence that says what the reader can already see, such as a table row that repeats a file's name.
+
 ## Writing modules
 
 - `base.md` names no language or framework. Keep it under about 60 lines.
@@ -13,7 +20,6 @@ Instructions for any coding agent working on agent-base itself. `base.md`, `star
 - Modules stand alone: none requires another.
 - Don't assume anything in `extras/` is installed.
 - Write concrete rules. Name the function, flag or command.
-- Don't state the obvious. A qualifier such as "plainly", "clearly", "properly" or "carefully" tells the agent nothing: cut it, or replace it with what to do.
 
 ## The `base` command
 

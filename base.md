@@ -51,4 +51,5 @@ Where the project's own notes differ from these instructions, the project's note
 ## Writing
 
 - No marketing language in comments, docs, commit messages or interface copy.
+- Don't state the obvious. Cut a qualifier such as "clearly", "properly" or "in plain text", and any sentence that says what the reader can already see.
 - Comments explain why, not what. Update docs in the same change as the behavior they describe.
