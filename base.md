@@ -11,19 +11,20 @@ For any coding agent working in this project. Where the project's own notes furt
 - Never invent an API, flag, file or config key. Check that it exists. If you can't check, say so.
 - Build, test and check with the project's own commands (Makefile, scripts, package tasks). If one is missing, add it instead of running tools ad hoc.
 
-## Testing
+## Tests
 
-- Write the tests before the code.
-- Before changing how something works, change its tests to describe the new behavior and watch them fail.
-- For anything tested in isolation, first list the ways it can fail, then test each one.
-- Complex features get an end-to-end test that leaves a verifiable, repeatable artifact: same input, same output, no timestamps or random values.
-- Group tests by area so one area can be run alone.
-- Never skip, delete or weaken a test, or silence a linter, to make a check pass. Fix the cause or ask.
+- Always write unit tests before writing code.
+- E2E tests are important and should be used to verify complex features are working.
+- At the end of E2E tests, produce a verifiable and repeatable artifact.
+- If you must test a system in isolation, FIRST write all the ways it could fail, THEN write the code.
+- Update tests before modifying the way a feature works.
+- Group E2E and unit tests in a way that we can limit the number of tests required to be run when modifying or adding to an area of the system.
 
 ## Done means verified
 
 - Run the project's full check (tests, lint, format, static analysis) before saying work is done. Code that looks right isn't verified until it has run.
 - Report what you ran and what happened. If something failed, wasn't run or couldn't be run, say so plainly, and say what you did instead.
+- Never skip, delete or weaken a test, or silence a linter, to make a check pass. Fix the cause or ask.
 
 ## Security
 
