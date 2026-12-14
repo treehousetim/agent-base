@@ -38,8 +38,8 @@ That adds the base instructions and the modules you named to the top of `AGENTS.
 | Command | What it does |
 | --- | --- |
 | `base init [module...]` | Adds the base instructions, plus any modules named. |
-| `base add <module...>` | Adds modules. |
-| `base remove <module...>` | Removes modules. |
+| `base add <module...>` | Adds modules in a fixed order: base, then languages, frameworks and areas. |
+| `base remove <module...>` | Removes modules, and refuses one you edited unless you pass `--force`. |
 | `base list` | Shows every module and which are installed. |
 | `base status` | Shows installed modules, whether each is current, edited or has an update, and whether your agents will read the file. |
 | `base diff [module...]` | Compares installed modules with the ones in your version of `base`. |

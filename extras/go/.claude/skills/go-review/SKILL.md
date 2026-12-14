@@ -46,7 +46,6 @@ Order: security, business-logic invariants, correctness, style. Within each pass
 - Legacy code for not matching the current pattern. Only flag NEW code written in the old style.
 
 ## Security (highest weight, all blocking)
-Review security before anything else.
 
 1. **Record ownership / IDOR.** Any record loaded by a path param, query param, or body ID must be scoped to the authenticated principal, not just fetched by primary key. `repo.GetByID(ctx, r.PathValue("id"))` with no ownership check lets any authenticated user read or mutate another user's row by changing the URL. Confirm the query filters on the owning user/tenant ID or goes through a method that does. Applies to reads, not just writes. Admin endpoints are the intended exception; confirm they sit behind the admin authorization middleware.
 2. **CSRF.** State-changing endpoints use non-safe methods (POST/PUT/PATCH/DELETE), never GET. Cookie-authenticated routes are covered by CSRF protection (token middleware or `http.CrossOriginProtection`). A token rendered into a form with no server-side verification is not protection.

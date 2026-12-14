@@ -5,7 +5,7 @@
 ## Writing modules
 
 - `base.md` names no language or framework. Keep it under about 60 lines.
-- A module is one file of up to 30 lines. Shorter is fine.
+- A module is one file of up to 30 lines.
 - A rule earns its line only if it changes what an agent does. Leave out advice a capable agent follows anyway.
 - No sentence saying what a module is or who it's for, and no heading that only groups. A module keeps its title, which says what its rules apply to; `base.md` has none.
 - A module doesn't repeat `base.md`. A language module says how to follow the base rules with that language's tools.

@@ -4,7 +4,7 @@ Optional additions to the always-on instructions. Each folder mirrors a project'
 
 ## go
 
-For Go projects that use Claude Code.
+The `.claude/` files need Claude Code.
 
 | Path | What it does |
 | --- | --- |

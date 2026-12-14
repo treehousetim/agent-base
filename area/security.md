@@ -1,6 +1,6 @@
 # Security
 
-- Routes: protected by default. A public route is an explicit exception.
+- Routes: protected by default.
 - Sessions: random IDs, regenerated at sign-in and at any change of privilege, with an expiry. Signing out or changing a password ends them. Cookies are `HttpOnly`, `Secure` and `SameSite`.
 - Passwords: hashed with argon2id, bcrypt or scrypt. Reset tokens are single-use, short-lived and stored hashed. Sign-in and reset give the same answer whether or not the account exists.
 - Rate limits: on sign-in, password reset, and anything costly or guessable.
