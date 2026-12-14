@@ -1,20 +1,20 @@
 # TypeScript
 
-- **Compiler:** `strict: true`, plus `noUncheckedIndexedAccess` where the project can take it. Never loosen `tsconfig` to make an error go away.
-- **No escape hatches:** no `any`, no non-null `!`, no `@ts-ignore` or `@ts-expect-error`, and no `as` cast to quiet the compiler. `as const` is fine, and so is a cast right after a runtime check.
-- **Boundaries:** data from outside (API responses, `JSON.parse`, environment variables, forms, storage) is `unknown` until a runtime schema has validated it. A type annotation is not validation.
-- **Modeling:** discriminated unions instead of optional flags, with an exhaustive `switch` that assigns the default case to `never`. Prefer `const`, `readonly` and immutable updates.
-- **Async:** every promise is awaited, returned or explicitly handled. No `async` callbacks in `forEach`. Use `Promise.all` for independent work. A caught error is `unknown`: narrow it before using it.
-- **Null handling:** `??` instead of `||` for defaults. Optional chaining doesn't replace handling the missing case.
-- **Modules:** ES modules, `import type` for types, no circular imports. Follow the project's export style.
-- **Tooling:** the check command runs `tsc --noEmit`, ESLint with type-aware `typescript-eslint` rules, the formatter, the tests and `npm audit`. Install with `npm ci` in CI.
-- **Security:**
+- Compiler: `strict: true`, plus `noUncheckedIndexedAccess` where the project can take it. Never loosen `tsconfig` to make an error go away.
+- No escape hatches: no `any`, no non-null `!`, no `@ts-ignore` or `@ts-expect-error`, and no `as` cast to quiet the compiler. `as const` is fine, and so is a cast right after a runtime check.
+- Boundaries: data from outside (API responses, `JSON.parse`, environment variables, forms, storage) is `unknown` until a runtime schema has validated it. A type annotation is not validation.
+- Modeling: discriminated unions instead of optional flags, with an exhaustive `switch` that assigns the default case to `never`. Prefer `const`, `readonly` and immutable updates.
+- Async: every promise is awaited, returned or explicitly handled. No `async` callbacks in `forEach`. Use `Promise.all` for independent work. A caught error is `unknown`: narrow it before using it.
+- Null handling: `??` instead of `||` for defaults. Optional chaining doesn't replace handling the missing case.
+- Modules: ES modules, `import type` for types, no circular imports. Follow the project's export style.
+- Tooling: the check command runs `tsc --noEmit`, ESLint with type-aware `typescript-eslint` rules, the formatter, the tests and `npm audit`. Install with `npm ci` in CI.
+- Security:
   - Never pass user data to `innerHTML`, `dangerouslySetInnerHTML`, `eval` or `new Function`.
   - `crypto.randomUUID()` or `crypto.getRandomValues()` for tokens, never `Math.random()`.
   - `execFile` with an argument array, never `exec` with a built string.
   - Don't merge untrusted objects into plain objects (prototype pollution).
   - Nothing secret goes in code that ships to the browser.
-- **Watch for:**
+- Watch for:
   - `Array.prototype.sort()` sorting as strings by default and changing the array in place.
   - Integers above 2^53 losing precision.
   - Date strings parsed as local time in one place and UTC in another.

@@ -1,7 +1,5 @@
 # User interfaces
 
-Every visual choice should communicate state, hierarchy, or meaning. If it doesn't, leave it out.
-
 ## Avoid
 
 - Monospace uppercase eyebrows or numbered tactical labels above headers or cards.

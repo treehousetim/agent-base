@@ -22,14 +22,14 @@ Where the project's own notes differ from these instructions, the project's note
 
 ## Done means verified
 
-- Run the project's full check (tests, lint, format, static analysis) before saying work is done.
+- Run the project's full check (tests, lint, format, static analysis) before saying work is done. Code that looks right isn't verified until it has run.
 - Report what you ran and what happened. If something failed, wasn't run or couldn't be run, say so, and say what you did instead.
 
 ## Security
 
 - Every lookup of a record by ID is scoped to the signed-in user or tenant, on reads as well as writes.
 - Check permission for the specific action on the specific record, not only that someone is signed in.
-- Validate outside input at the boundary, pass it to databases as parameters, and encode it on output. Never put it unchecked into a shell command, file path, redirect or outbound URL.
+- Treat outside input as hostile. Validate it at the boundary, pass it to databases as parameters, and encode it on output. Never put it unchecked into a shell command, file path, redirect or outbound URL.
 - Accept only the fields you expect from a request. Never save a request body straight into a stored record.
 - Secrets come from the environment or a secret manager. Never put them in code, tests, logs, error messages, URLs or commits.
 - Use the platform's cryptographic random source for tokens and a standard password-hashing function. Don't write your own crypto.
@@ -42,7 +42,7 @@ Where the project's own notes differ from these instructions, the project's note
 
 ## Changes and history
 
-- One logical change per commit.
+- One logical change per commit, with a message that says what changed and why.
 - Never commit generated output you haven't read, or unrelated files.
 - Commit only when asked. A project directive that says to commit counts as being asked.
 - Don't push, deploy, or change a shared or production system or its data, migrations included, unless asked.

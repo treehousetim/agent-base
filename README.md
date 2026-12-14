@@ -110,7 +110,7 @@ In an empty folder, tell your agent:
 
 Without a clone, `base start` prints the directive so you can paste it.
 
-It interviews you, proposes a stack and waits for your approval, writes the project's `AGENTS.md` from these files, and builds a tested foundation one checked step at a time.
+It interviews you, proposes a stack and waits for your approval, writes the project's `AGENTS.md` from these files, and builds a tested foundation one checked step at a time. No application code ships with agent-base: the agent builds the foundation in the stack you choose.
 
 ## Moving from v0.0.2 or earlier
 

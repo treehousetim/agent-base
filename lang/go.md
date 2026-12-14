@@ -1,20 +1,20 @@
 # Go
 
-- **Tooling:** the check command runs `gofmt`, `go vet`, `staticcheck`, `govulncheck` and `go test -race ./...`. Pin the tools in `go.mod` as tool dependencies.
-- **Tests:** next to the code, table-driven where there are several cases, with `t.Helper()`, `t.Cleanup()` and `t.Context()`. No `time.Sleep` for synchronization. End-to-end tests carry `//go:build e2e`, are named `TestE2E<Area><Feature>`, and compare against golden files under `testdata/`.
-- **Errors:** never discarded. Wrap with `%w`, compare with `errors.Is` and `errors.As`, and don't `panic` for expected failures. A handler returns right after writing an error response.
-- **Context:** the first parameter of anything doing I/O, passed through every call, never stored in a struct, never replaced with `context.Background()` mid-request.
-- **Concurrency:** every goroutine has an exit path. Never copy a mutex or `WaitGroup`. Only the sender closes a channel. Prefer `errgroup` for fan-out.
-- **Resources:** `defer` the close right after the error check. Check `rows.Err()` after iterating. No `defer` inside a loop over many items.
-- **HTTP:** no `http.DefaultClient` or client without a timeout. Servers set `ReadHeaderTimeout`. Limit request bodies with `http.MaxBytesReader`. Check the status before decoding a response.
-- **Security:**
+- Tooling: the check command runs `gofmt`, `go vet`, `staticcheck`, `govulncheck` and `go test -race ./...`. Pin the tools in `go.mod` as tool dependencies.
+- Tests: next to the code, table-driven where there are several cases, with `t.Helper()`, `t.Cleanup()` and `t.Context()`. No `time.Sleep` for synchronization. End-to-end tests carry `//go:build e2e`, are named `TestE2E<Area><Feature>`, and compare against golden files under `testdata/`.
+- Errors: never discarded. Wrap with `%w`, compare with `errors.Is` and `errors.As`, and don't `panic` for expected failures. A handler returns right after writing an error response.
+- Context: the first parameter of anything doing I/O, passed through every call, never stored in a struct, never replaced with `context.Background()` mid-request.
+- Concurrency: every goroutine has an exit path. Never copy a mutex or `WaitGroup`. Only the sender closes a channel. Prefer `errgroup` for fan-out.
+- Resources: `defer` the close right after the error check. Check `rows.Err()` after iterating. No `defer` inside a loop over many items.
+- HTTP: no `http.DefaultClient` or client without a timeout. Servers set `ReadHeaderTimeout`. Limit request bodies with `http.MaxBytesReader`. Check the status before decoding a response.
+- Security:
   - `html/template`, never `text/template`, for HTML; never convert user data to `template.HTML`.
   - `os.Root` or `filepath.IsLocal` for paths built from input.
   - `crypto/rand` for tokens, and `subtle.ConstantTimeCompare` for secrets.
   - `exec.Command` with separate arguments, never `sh -c`.
   - Decode requests into dedicated request types, with `DisallowUnknownFields`.
-- **Design:** accept interfaces, return concrete types. Define small interfaces where they're used. No `init()` side effects, no mutable package-level state, no `util` or `common` packages. Log with `log/slog`.
-- **Watch for:**
+- Design: accept interfaces, return concrete types. Define small interfaces where they're used. No `init()` side effects, no mutable package-level state, no `util` or `common` packages. Log with `log/slog`.
+- Watch for:
   - `err` shadowed by `:=` in an inner scope.
   - A typed nil pointer returned as an `error`.
   - Writes to a nil map.
