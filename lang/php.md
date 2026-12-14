@@ -1,0 +1,21 @@
+# PHP
+
+- **Types:** `declare(strict_types=1);` in every file. Type every parameter, return and property. Avoid `mixed`.
+- **Style and layout:** PSR-12, PSR-4 autoloading through Composer, one class per file, no logic at file level outside entry points.
+- **Tooling:** the check command runs a formatter (PHP-CS-Fixer or Pint), static analysis (PHPStan or Psalm at a strict level), the tests (PHPUnit or Pest) and `composer audit`. Commit `composer.lock`.
+- **Modern PHP:** `readonly` properties, enums instead of string constants, `match` instead of `switch`, constructor promotion, `DateTimeImmutable` in UTC, `mb_*` functions for user text.
+- **Comparisons:** always `===` and `!==`, and `in_array($x, $list, true)`. Don't rely on truthiness: `"0"`, `""` and `[]` are all falsy.
+- **Errors:** throw specific exceptions. Never use `@` to suppress, and never catch `\Throwable` just to ignore it. Turn warnings into exceptions, and keep `display_errors` off in production.
+- **Database:** PDO with prepared statements, `ERRMODE_EXCEPTION` and emulated prepares off. Never build SQL by interpolation.
+- **Output:** escape where the value is printed, with the template engine's auto-escaping or `htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')`. Use `JSON_THROW_ON_ERROR` with `json_encode` and `json_decode`.
+- **Boundaries:** read `$_GET`, `$_POST`, `$_COOKIE`, `$_FILES` and `$_SERVER` only at the entry layer, and pass request objects inward. Read config once.
+- **Security in PHP:**
+  - `password_hash` and `password_verify` for passwords, `random_bytes` or `random_int` for tokens, `hash_equals` to compare secrets.
+  - Never `unserialize`, `eval`, `extract` or `include` anything that came from input.
+  - Uploads: check the type with `finfo`, generate the filename, and store outside the web root.
+  - Sessions: regenerate the ID at sign-in, and set cookies `HttpOnly`, `Secure` and `SameSite`.
+- **Watch for:**
+  - `strpos()` results tested without `=== false`.
+  - `empty("0")` being true.
+  - A reference left behind by `foreach ($a as &$v)`.
+  - Array functions with inconsistent argument order.
