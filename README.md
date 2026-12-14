@@ -1,6 +1,6 @@
 # agent-base
 
-Short, always-on instructions for coding agents. One base file for every project, plus optional modules for a language or an area of work. They go in your project's `AGENTS.md`, which Codex, Grok, Gemini and Claude Code can all read.
+Always-on instructions for coding agents. One base file for every project, plus optional modules for a language or an area of work. They go in your project's `AGENTS.md`, which Codex, Grok, Gemini and Claude Code can all read.
 
 You can install them by hand, by copying text, or with the `base` command, which also keeps them up to date.
 
@@ -110,7 +110,7 @@ In an empty folder, tell your agent:
 
 Without a clone, `base start` prints the directive so you can paste it.
 
-It interviews you, proposes a stack and waits for your approval, writes the project's `AGENTS.md` from these files, and builds a tested foundation one checked step at a time. No application code ships with agent-base: the agent builds the foundation in the stack you choose.
+It interviews you, proposes a stack and waits for your approval, writes the project's `AGENTS.md` from these files, and builds a tested foundation one checked step at a time.
 
 ## Moving from v0.0.2 or earlier
 

@@ -1,6 +1,6 @@
 # Starting a new project
 
-A one-time directive for a coding agent starting a project in an empty folder. The person hands it to you once ("read start.md from agent-base and begin"). Work through the steps in order.
+Work through the steps in order.
 
 - Write only the code a foundation step needs. No features before step 5.
 - This directive is the request to commit each foundation step in the project's own repository. It doesn't cover pushing or deploying.
@@ -36,12 +36,12 @@ Write the answers to `docs/brief.md`.
 
 ## 4. Build the foundation
 
-Take these one at a time. Each step is tested and committed before the next, and is done only when its check is demonstrably true. Skip a step the brief rules out, and say that you skipped it. If a check needs something that doesn't exist yet, such as a remote or a server, verify locally what you can, mark the step unverified, and say what is left to check.
+Take these one at a time. Each step is tested and committed before the next, and is done only when its check is true. Skip a step the brief rules out, and say that you skipped it. If a check needs something that doesn't exist yet, such as a remote or a server, verify locally what you can, mark the step unverified, and say what is left to check.
 
 1. **Layout and commands.** The folder layout, an ignore file covering secrets, dependencies and build output, and one command each to build, test and check. *Check: the commands run, `AGENTS.md` lists them, and the working tree is clean after a build.*
-2. **Tests.** A test runner with one real passing test, arranged so one area can run alone. *Check: the test passes, and fails when you break what it tests.*
+2. **Tests.** A test runner with one passing test, arranged so one area can run alone. *Check: the test passes, and fails when you break what it tests.*
 3. **Checks.** Formatting, linting or static analysis, and a dependency vulnerability scan, all run by the check command. *Check: it passes on a clean tree and fails on a deliberately bad file.*
-4. **A running start.** The smallest thing that runs: for a server, one that starts and answers a health route. Config is read from the environment once at startup, with an example file that has the names and no values. *Check: it starts, it refuses to start with a clear message when a required value is missing, and a search of the repository finds no secret values.*
+4. **A running start.** The smallest thing that runs: for a server, one that starts and answers a health route. Config is read from the environment once at startup, with an example file that has the names and no values. *Check: it starts, it refuses to start, naming the value, when a required one is missing, and a search of the repository finds no secret values.*
 5. **CI.** The check command runs on every push. *Check: a pushed commit shows a passing run.*
 6. **Sign-in and access**, if people sign in. One place decides who may do what, every route goes through it, and there is a way to create the first account. *Check: tests prove a signed-out request to a protected route is refused, and that each access level reaches only what it should.*
 7. **Deploy**, if it runs on a server. One command or CI job, HTTPS with certificates that renew on their own, a health check, and a way to roll back. *Check: a deploy from a clean checkout works, and the rollback has been tried.*
@@ -51,4 +51,4 @@ When the foundation is done, report what was built, what was skipped, and anythi
 
 ## 5. Plan the first feature
 
-Pick the smallest feature that exercises the foundation end to end. Write a short plan: what it does, the ways it can fail, and the tests. Get approval, then build it test-first.
+Pick the smallest feature that exercises the foundation end to end. Write a plan: what it does, the ways it can fail, and the tests. Get approval, then build it test-first.
