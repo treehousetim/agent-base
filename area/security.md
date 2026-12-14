@@ -17,5 +17,5 @@ Adds to the security rules in the base instructions. For apps with sign-in, pers
 - **Limits:** request body size, timeouts on servers and outbound calls, pagination on every list, bounded work per request.
 - **Errors and logs:** clients get a generic message and the detail goes to the log. Logs never hold passwords, tokens, full card numbers or whole request bodies.
 - **Personal data:** collect the minimum, and wire every new personal field into deletion and export.
-- **New packages:** don't adopt a release published in the last few days, and don't allow install scripts you haven't read.
+- **New packages:** wait seven days before adopting a new release, unless it fixes a critical bug or a vulnerability that affects the project. Don't allow install scripts you haven't read.
 - **Second read:** a change that touches sign-in, access checks, input handling, file paths or outbound requests gets a separate security review before it's done.
