@@ -19,12 +19,12 @@ For any coding agent working in this project. Where the project's own notes furt
 - If you must test a system in isolation, FIRST write all the ways it could fail, THEN write the code.
 - Update tests before modifying the way a feature works.
 - Group E2E and unit tests in a way that we can limit the number of tests required to be run when modifying or adding to an area of the system.
+- Never skip, delete or weaken a test, or silence a linter, to make a check pass. Fix the cause or ask.
 
 ## Done means verified
 
 - Run the project's full check (tests, lint, format, static analysis) before saying work is done. Code that looks right isn't verified until it has run.
 - Report what you ran and what happened. If something failed, wasn't run or couldn't be run, say so plainly, and say what you did instead.
-- Never skip, delete or weaken a test, or silence a linter, to make a check pass. Fix the cause or ask.
 
 ## Security
 
