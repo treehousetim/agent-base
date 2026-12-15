@@ -5,12 +5,13 @@
 ## Writing modules
 
 - `base.md` names no language or framework. Keep it under about 60 lines.
-- A module is one file of up to 30 lines.
+- A module is one file of up to 30 lines. A module for a language with its framework, such as `lang/php-slim.md`, names every package and may run to 70 lines.
 - A rule earns its line only if it changes what an agent does. Leave out advice a capable agent follows anyway.
 - No sentence saying what a module is or who it's for, and no heading that only groups. A module keeps its title, which says what its rules apply to; `base.md` has none.
 - A module doesn't repeat `base.md`. A language module says how to follow the base rules with that language's tools.
 - State the rule for a new project. For a choice that depends on an existing project, have the agent raise it with the person and leave the decision to them. Don't give advice on how to decide.
-- Modules stand alone: none requires another.
+- Modules in `lang/` and `area/` stand alone: none requires another.
+- A module in `stack/` is a whole application. Its first line names the modules it brings, as `<!-- parts: a b c -->`, and `base` leaves that line out of the installed text. The rest holds only what no part can say alone: how the parts fit together. A stack can't name another stack.
 - Don't assume anything in `extras/` is installed.
 - Write concrete rules. Name the function, flag or command.
 - In every Markdown file here: don't say what is technically true. Be what is technically true.

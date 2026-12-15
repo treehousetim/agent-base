@@ -9,9 +9,9 @@ Install them with the `base` command, which also keeps them up to date, or by ha
 | File | For |
 | --- | --- |
 | [`base.md`](base.md) | Every project: how to work, tests, verifying before claiming done, security, dependencies, commits, writing. |
-| `lang/` | [Go](lang/go.md), [PHP](lang/php.md), [TypeScript](lang/typescript.md). |
-| [`area/security.md`](area/security.md) | Apps with sign-in, personal data or public exposure. |
-| [`area/ui.md`](area/ui.md) | User interfaces: layout, color, status, decoration and copy patterns to avoid. |
+| `lang/` | A language, with its framework where there is one: [Go](lang/go.md), [JavaScript with Vue](lang/javascript-vue.md), [PHP with Slim](lang/php-slim.md), [TypeScript](lang/typescript.md). |
+| `stack/` | A whole application, which brings its parts with it: [`spa-php`](stack/spa-php.md) is a Vue front end on a PHP Slim backend, and [`spa-go`](stack/spa-go.md) is the same on Go. Both use PostgreSQL. |
+| `area/` | A concern that cuts across the code: [PostgreSQL](area/postgres.md), [security](area/security.md), [user interfaces](area/ui.md). |
 | [`start.md`](start.md) | A one-time directive for starting a new project. Not part of `AGENTS.md`. |
 | [`extras/`](extras/README.md) | Optional skills, subagents, hooks and tooling for particular stacks and agents. |
 
@@ -40,17 +40,17 @@ With Go installed, `go install github.com/treehousetim/agent-base/cmd/base@lates
 Then, from your project's root:
 
 ```bash
-base init go ui
+base init spa-php ui
 ```
 
-That adds the base instructions and the modules you named to the top of `AGENTS.md`, above anything already there, and creates a `CLAUDE.md` that imports it if you have none.
+That adds the base instructions and the modules you named to the top of `AGENTS.md`, above anything already there, and creates a `CLAUDE.md` that imports it if you have none. `spa-php` is a stack, so it also adds its parts: `php-slim`, `javascript-vue` and `postgres`.
 
 | Command | What it does |
 | --- | --- |
 | `base init [module...]` | Adds the base instructions, plus any modules named. |
-| `base add <module...>` | Adds modules in a fixed order: base, then languages, frameworks and areas. |
-| `base remove <module...>` | Removes modules, and refuses one you edited unless you pass `--force`. |
-| `base list` | Shows every module and which are installed. |
+| `base add <module...>` | Adds modules in a fixed order: base, then languages, stacks and areas. A stack brings its parts. |
+| `base remove <module...>` | Removes the modules named, and refuses one you edited unless you pass `--force`. Removing a stack leaves its parts. |
+| `base list` | Shows every module, each stack's parts, and which are installed. |
 | `base status` | Shows installed modules, whether each is current, edited or has an update, and whether your agents will read the file. |
 | `base diff [module...]` | Compares installed modules with the ones in your version of `base`. |
 | `base upgrade [module...]` | Updates modules you haven't edited. |
@@ -138,7 +138,7 @@ The old installer is still in the `v0.0.2` tag. The `install.sh` here now is a d
 
 ## Writing a module
 
-A module is one Markdown file of up to 30 lines, in `lang/` for a language, `stack/` for a framework, or `area/` for a concern that cuts across the code. The rules for what belongs in one are in [AGENTS.md](AGENTS.md).
+A module is one Markdown file of up to 30 lines, in `lang/`, `stack/` or `area/`. A language that is used through one framework gets a module for the pair, such as `lang/php-slim.md`, of up to 70 lines. A stack's first line names its parts: `<!-- parts: php-slim javascript-vue postgres -->`. The rules for what belongs in one are in [AGENTS.md](AGENTS.md).
 
 ## Versions
 

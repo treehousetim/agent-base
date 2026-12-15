@@ -24,6 +24,9 @@ Where the project's own notes differ from these instructions, the project's note
 
 - Run the project's full check (tests, lint, format, static analysis) before saying work is done. Code that looks right isn't verified until it has run.
 - Report what you ran and what happened. If something failed, wasn't run or couldn't be run, say so, and say what you did instead.
+- A value shown truncated is unknown. Go back to the source and read all of it. Never complete it from memory.
+- Never print an identifier truncated. A script reads its inputs from the database or a file, never retyped from console output.
+- When one result disagrees sharply with the rest, suspect the method before believing the result.
 
 ## Security
 
@@ -42,7 +45,7 @@ Where the project's own notes differ from these instructions, the project's note
 
 ## Changes and history
 
-- One logical change per commit, with a message that says what changed and why.
+- One logical change per commit, with a message that says what changed and why. No AI attribution or co-author trailer.
 - Never commit generated output you haven't read, or unrelated files.
 - Commit only when asked. A project directive that says to commit counts as being asked.
 - Don't push, deploy, or change a shared or production system or its data, migrations included, unless asked.
@@ -51,6 +54,7 @@ Where the project's own notes differ from these instructions, the project's note
 ## Writing
 
 - No marketing language in comments, docs, commit messages or interface copy.
+- Don't write "shipped", "landed", "clean" or "all green", and don't end on a punchy summary line.
 - Don't say what is technically true. Be what is technically true.
 - Comments explain why, not what. Update docs in the same change as the behavior they describe.
 - A non-human agent must never take credit for code in comments, commit comments, etc.

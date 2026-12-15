@@ -7,5 +7,5 @@ import "embed"
 // Files holds base.md, start.md and every module. A new module folder
 // must be added to the pattern below.
 //
-//go:embed base.md start.md lang/*.md area/*.md
+//go:embed base.md start.md lang/*.md stack/*.md area/*.md
 var Files embed.FS

@@ -16,6 +16,9 @@ package cli
 //  - modules: the same name in two folders; the real files must load.
 //  - line endings: an AGENTS.md with Windows line endings must keep
 //    them, and its modules must not look edited.
+//  - stacks: a stack must bring its parts; a part already installed is
+//    left alone; the parts line must not be installed; a stack that names
+//    a missing part or another stack is an error.
 
 import (
 	"bytes"
@@ -76,6 +79,11 @@ func (p *project) write(name, content string) {
 	if err := os.WriteFile(filepath.Join(p.dir, name), []byte(content), 0o644); err != nil {
 		p.t.Fatal(err)
 	}
+}
+
+func (p *project) exists(name string) bool {
+	_, err := os.Stat(filepath.Join(p.dir, name))
+	return err == nil
 }
 
 func (p *project) read(name string) string {
@@ -425,10 +433,10 @@ func TestRealModulesLoad(t *testing.T) {
 	p := newProject(t)
 	var out bytes.Buffer
 	app := &App{Modules: agentbase.Files, Version: "v0.0.1", Dir: p.dir, Out: &out, Err: &out}
-	if code := app.Run([]string{"init", "go", "php", "typescript", "security", "ui"}); code != 0 {
+	if code := app.Run([]string{"init", "ui", "spa-php", "spa-go", "typescript", "security"}); code != 0 {
 		t.Fatalf("exit %d\n%s", code, out.String())
 	}
-	if got := headings(p.read("AGENTS.md")); strings.Join(got, ",") != "base,go,php,typescript,security,ui" {
+	if got := headings(p.read("AGENTS.md")); strings.Join(got, ",") != "base,go,javascript-vue,php-slim,typescript,spa-go,spa-php,postgres,security,ui" {
 		t.Errorf("blocks = %v", got)
 	}
 }
@@ -463,5 +471,72 @@ func TestWindowsLineEndingsAreKept(t *testing.T) {
 	p.mustRun(fsV2, "v0.0.2", "remove", "go", "base")
 	if got := p.read("AGENTS.md"); got != original {
 		t.Errorf("after remove: %q, want %q", got, original)
+	}
+}
+
+var fsStack = fstest.MapFS{
+	"base.md":      {Data: []byte("# Base\n\n- Be careful.\n")},
+	"lang/go.md":   {Data: []byte("# Go\n\n- Use gofmt.\n")},
+	"area/ui.md":   {Data: []byte("# UI\n\n- No emoji.\n")},
+	"stack/spa.md": {Data: []byte("<!-- parts: go ui -->\n# SPA\n\n- The two halves agree on errors.\n")},
+}
+
+func TestStackInstallsItsParts(t *testing.T) {
+	p := newProject(t)
+	out := p.mustRun(fsStack, "v0.0.1", "init", "spa")
+
+	agents := p.read("AGENTS.md")
+	if got := headings(agents); strings.Join(got, ",") != "base,go,spa,ui" {
+		t.Errorf("blocks = %v, want base, go, spa, ui", got)
+	}
+	if strings.Contains(agents, "parts:") {
+		t.Errorf("the parts line was installed:\n%s", agents)
+	}
+	if !strings.Contains(agents, "<!-- base:spa v0.0.1 "+hashOf("# SPA\n\n- The two halves agree on errors.")+" -->\n# SPA\n") {
+		t.Errorf("the stack's own text is wrong:\n%s", agents)
+	}
+	for _, name := range []string{"go: added", "ui: added", "spa: added"} {
+		if !strings.Contains(out, name) {
+			t.Errorf("output lacks %q:\n%s", name, out)
+		}
+	}
+	if out := p.mustRun(fsStack, "v0.0.1", "status"); strings.Contains(out, "edited") {
+		t.Errorf("a module looks edited:\n%s", out)
+	}
+	if out := p.mustRun(fsStack, "v0.0.1", "list"); !strings.Contains(out, "go, ui") {
+		t.Errorf("list doesn't show the stack's parts:\n%s", out)
+	}
+}
+
+func TestStackLeavesAnInstalledPartAlone(t *testing.T) {
+	p := newProject(t)
+	p.mustRun(fsStack, "v0.0.1", "init", "go")
+	p.write("AGENTS.md", strings.Replace(p.read("AGENTS.md"), "- Use gofmt.", "- Use gofmt.\n- My own rule.", 1))
+	p.mustRun(fsStack, "v0.0.2", "add", "spa")
+	agents := p.read("AGENTS.md")
+	if !strings.Contains(agents, "- My own rule.\n<!-- /base:go -->") || !strings.Contains(agents, "<!-- base:go v0.0.1 ") {
+		t.Errorf("the installed part was replaced:\n%s", agents)
+	}
+	if got := headings(agents); strings.Join(got, ",") != "base,go,spa,ui" {
+		t.Errorf("blocks = %v", got)
+	}
+}
+
+func TestStackWithABadPartsLine(t *testing.T) {
+	for name, parts := range map[string]string{"missing part": "go cobol", "another stack": "go other"} {
+		p := newProject(t)
+		bad := fstest.MapFS{
+			"base.md":        {Data: []byte("# Base\n")},
+			"lang/go.md":     {Data: []byte("# Go\n")},
+			"stack/other.md": {Data: []byte("<!-- parts: go -->\n# Other\n")},
+			"stack/spa.md":   {Data: []byte("<!-- parts: " + parts + " -->\n# SPA\n")},
+		}
+		code, out := p.run(bad, "v0.0.1", "init", "spa")
+		if code != 1 || !strings.Contains(out, "spa") {
+			t.Errorf("%s: exit %d\n%s", name, code, out)
+		}
+		if p.exists("AGENTS.md") {
+			t.Errorf("%s: AGENTS.md was written", name)
+		}
 	}
 }

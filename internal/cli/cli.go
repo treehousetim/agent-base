@@ -52,7 +52,7 @@ const usage = `base installs agent-base modules into a project's AGENTS.md.
 
 Usage:
   base init [module...]      add the base instructions, plus any modules named
-  base add <module...>       add modules
+  base add <module...>       add modules; a stack brings its parts with it
   base remove <module...>    remove modules (--force removes one you edited)
   base list                  show every module and which are installed
   base status                show installed modules and whether they're current
@@ -76,9 +76,17 @@ type App struct {
 
 type module struct {
 	Name  string
-	Group string // "" for base, otherwise the folder it lives in
-	Text  string // without a trailing newline
+	Group string   // "" for base, otherwise the folder it lives in
+	Text  string   // without a trailing newline
+	Parts []string // for a stack: the modules it brings with it
 }
+
+// partsRe matches the first line of a stack file, which names its parts:
+//
+//	<!-- parts: php-slim javascript-vue postgres -->
+//
+// The line is read by base and is not part of the installed text.
+var partsRe = regexp.MustCompile(`^<!-- parts: ([a-z0-9][a-z0-9 -]*) -->$`)
 
 // groups are the module folders, in the order their modules are installed.
 var groups = []string{"lang", "stack", "area"}
@@ -161,7 +169,13 @@ func (a *App) loadModules() ([]module, error) {
 			return fmt.Errorf("module name %q is used by both %s and %s", name, other, path)
 		}
 		paths[name] = path
-		mods = append(mods, module{Name: name, Group: group, Text: normalize(string(b))})
+		m := module{Name: name, Group: group, Text: normalize(string(b))}
+		first, rest, _ := strings.Cut(m.Text, "\n")
+		if found := partsRe.FindStringSubmatch(strings.TrimRight(first, " \t")); found != nil {
+			m.Parts = strings.Fields(found[1])
+			m.Text = normalize(rest)
+		}
+		mods = append(mods, m)
 		return nil
 	}
 	if err := load("base", "", "base.md"); err != nil {
@@ -184,7 +198,28 @@ func (a *App) loadModules() ([]module, error) {
 			}
 		}
 	}
+	for _, m := range mods {
+		for _, part := range m.Parts {
+			switch other, _ := find(mods, part); {
+			case other.Name == "":
+				return nil, fmt.Errorf("stack %q names a part that doesn't exist: %q", m.Name, part)
+			case len(other.Parts) > 0:
+				return nil, fmt.Errorf("stack %q names another stack as a part: %q", m.Name, part)
+			}
+		}
+	}
 	return mods, nil
+}
+
+// withParts puts each stack's parts in front of it.
+func withParts(mods []module, wanted []string) []string {
+	var out []string
+	for _, name := range wanted {
+		m, _ := find(mods, name)
+		out = append(out, m.Parts...)
+		out = append(out, name)
+	}
+	return out
 }
 
 func normalize(text string) string {
@@ -440,6 +475,7 @@ func (a *App) add(wanted []string, isInit bool) error {
 	if err != nil {
 		return err
 	}
+	wanted = withParts(mods, wanted)
 	done := map[string]bool{}
 	for _, name := range wanted {
 		if done[name] {
@@ -536,6 +572,9 @@ func (a *App) list() error {
 		state := ""
 		if b, ok := d.block(m.Name); ok {
 			state = "installed " + b.Version
+		}
+		if len(m.Parts) > 0 {
+			state = strings.TrimSpace("with " + strings.Join(m.Parts, ", ") + "  " + state)
 		}
 		fmt.Fprintln(a.Out, strings.TrimRight(fmt.Sprintf("  %-16s %-6s %s", m.Name, group, state), " "))
 	}
