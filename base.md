@@ -53,3 +53,4 @@ Where the project's own notes differ from these instructions, the project's note
 - No marketing language in comments, docs, commit messages or interface copy.
 - Don't say what is technically true. Be what is technically true.
 - Comments explain why, not what. Update docs in the same change as the behavior they describe.
+- A non-human agent must never take credit for code in comments, commit comments, etc.
