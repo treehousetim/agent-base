@@ -25,6 +25,10 @@ checksum:
 # The release and its notes already exist when this runs.
 release:
   mode: keep-existing
+  # The install lines in the README fetch these from the latest release.
+  extra_files:
+    - glob: ./install.sh
+    - glob: ./install.ps1
 
 changelog:
   disable: true

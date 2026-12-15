@@ -23,7 +23,7 @@ The Go code in `cmd/base` and `internal/cli` installs the modules into a project
 - Write the test first. `internal/cli/cli_test.go` opens with the list of ways the command can fail; add to it before adding a case.
 - The end-to-end test compares against golden files in `internal/cli/testdata/e2e/`. Refresh them with `make e2e-update` and read the diff before committing.
 - The command never changes text outside its markers, and never writes to an `AGENTS.md` whose markers it can't follow. Keep a test for both when changing how the file is written.
-- `install.sh` and `install.ps1` download a release binary. People run them from `main`, so a change to either is live once pushed. CI runs them on macOS, Linux and Windows. Keep the two in step.
+- `install.sh` and `install.ps1` download a release binary. Each release carries its own copy of both, and people run the latest release's. CI runs the copies in the repository on macOS, Linux and Windows. Keep the two in step.
 - The modules are embedded by `embed.go`. A new module folder must be added to its pattern, and to `groups` in `internal/cli/cli.go`.
 
 ## Releases
@@ -51,4 +51,4 @@ To find the next version, add 1 to the last digit. If a digit goes past 9, set i
 3. Make sure `main` is clean and pushed, and that `make check` passes.
 4. Tag and push: `git tag -a v<version> -m "v<version>"`, then `git push origin v<version>`.
 5. Publish it: `gh release create v<version> --title v<version> --notes "<notes>"`. The notes list what changed since the previous tag, one bullet per change.
-6. Publishing starts the `release` workflow, which builds `base` for macOS, Linux and Windows and attaches the binaries to the release. Check that it finished and that the binaries are there.
+6. Publishing starts the `release` workflow, which builds `base` for macOS, Linux and Windows and attaches the binaries, `checksums.txt`, `install.sh` and `install.ps1` to the release. Check that it finished and that all of them are there, then run the install line from the README.

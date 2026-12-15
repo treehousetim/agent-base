@@ -1,6 +1,6 @@
 # Installs the base command on Windows from a GitHub release.
 #
-#   irm https://raw.githubusercontent.com/treehousetim/agent-base/main/install.ps1 | iex
+#   irm https://github.com/treehousetim/agent-base/releases/latest/download/install.ps1 | iex
 #
 # Run it again to update. Settings, as environment variables:
 #   BASE_VERSION      the release to install, such as v0.0.3 (default: the latest)
