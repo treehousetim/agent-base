@@ -28,7 +28,7 @@ Write the answers to `docs/brief.md`.
 
 ## 3. Write the project's instructions
 
-- Create `AGENTS.md` from agent-base: `base.md` first, then the module for each language, framework and area that applies. An area is a concern that cuts across the code, such as security, interface design, databases or deployment.
+- Create `AGENTS.md` from agent-base: the base instructions first, then the module for each language, framework and area that applies. An area is a concern that cuts across the code, such as security, interface design, databases or deployment. If the `base` command is installed, `base list` shows the modules and `base init <module...>` writes the file. Otherwise join `base.md` and the module files by hand.
 - Where agent-base has no module for part of the stack, write a section of up to 30 lines in its place: its idioms, its tooling commands, and the mistakes that matter.
 - End with a "This project" section: a summary of the brief, the stack, the commands (filled in at step 4) and the layout.
 - Make sure each agent the person uses will read it. Codex and Grok read `AGENTS.md` on their own. Claude Code needs a `CLAUDE.md` containing `@AGENTS.md`. Gemini CLI needs `AGENTS.md` in `context.fileName` in `.gemini/settings.json`.

@@ -2,7 +2,7 @@
 
 Always-on instructions for coding agents. One base file for every project, plus optional modules for a language or an area of work. They go in your project's `AGENTS.md`, which Codex, Grok, Gemini and Claude Code can all read.
 
-You can install them by hand, by copying text, or with the `base` command, which also keeps them up to date.
+Install them with the `base` command, which also keeps them up to date, or by hand, by copying text.
 
 ## What's here
 
@@ -22,22 +22,20 @@ You can install them by hand, by copying text, or with the `base` command, which
 On macOS or Linux:
 
 ```bash
-/bin/sh -c "$(curl -fsSL https://raw.githubusercontent.com/treehousetim/agent-base/main/install.sh)"
+/bin/sh -c "$(curl -fsSL https://github.com/treehousetim/agent-base/releases/latest/download/install.sh)"
 ```
 
-It downloads the latest release for your system, checks it against the release's checksums, and puts `base` in `/usr/local/bin` if you can write there, otherwise in `~/.local/bin`. Run the same line again to update. Two environment variables change what it does: `BASE_VERSION` picks a release, such as `v0.0.3`, and `BASE_INSTALL_DIR` picks the folder.
+It downloads the latest release for your system, checks it against the release's checksums, and puts `base` in `/usr/local/bin` if you can write there, otherwise in `~/.local/bin`. Two environment variables change what it does: `BASE_VERSION` picks a release, such as `v0.0.4`, and `BASE_INSTALL_DIR` picks the folder.
 
 On Windows, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/treehousetim/agent-base/main/install.ps1 | iex
+irm https://github.com/treehousetim/agent-base/releases/latest/download/install.ps1 | iex
 ```
 
 It does the same, puts `base.exe` in `%LOCALAPPDATA%\Programs\base`, and adds that folder to your `PATH`. It reads the same two settings, as environment variables.
 
 With Go installed, `go install github.com/treehousetim/agent-base/cmd/base@latest` works on any system.
-
-To uninstall, delete the `base` file. `command -v base` shows where it is.
 
 Then, from your project's root:
 
@@ -75,7 +73,11 @@ The opening marker records the version the text came from and a hash of it. Noth
 - **A module you edited is kept.** `upgrade` and `remove` leave it alone and say so. `base diff` shows your changes, and `--force` overrides.
 - **Markers must stay on their own lines.** If one is deleted or damaged, `base` reports the line and changes nothing until you fix it.
 
-The modules are built into the `base` binary. To get newer ones, run the install line again, then run `base upgrade`. If someone else upgraded the project with a newer `base` than yours, yours tells you to update and leaves those modules alone.
+### Update or uninstall
+
+The modules are built into the `base` binary. To get newer ones, run the install line again, then run `base upgrade` in each project. If someone else upgraded a project with a newer `base` than yours, yours tells you to update and leaves those modules alone.
+
+To uninstall, delete the `base` file. `command -v base`, or `Get-Command base` in PowerShell, shows where it is.
 
 ## Install by hand
 
@@ -116,13 +118,11 @@ Make sure your agents read the file. `base status` checks the last two for you.
 
 ## Starting a new project
 
-In an empty folder, tell your agent:
+In an empty folder, run `base start` and give your agent what it prints. With a clone, tell the agent to read the file instead:
 
 > Read ~/agent-base/start.md and begin.
 
-Without a clone, `base start` prints the directive so you can paste it.
-
-It interviews you, proposes a stack and waits for your approval, writes the project's `AGENTS.md` from these files, and builds a tested foundation one checked step at a time. No application code ships with agent-base: the agent builds the foundation in the stack you choose.
+It interviews you, proposes a stack and waits for your approval, writes the project's `AGENTS.md` from the modules that fit, and builds a tested foundation one checked step at a time. No application code ships with agent-base: the agent builds the foundation in the stack you choose.
 
 ## Moving from v0.0.2 or earlier
 

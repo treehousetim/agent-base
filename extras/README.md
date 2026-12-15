@@ -16,7 +16,7 @@ The `.claude/` files need Claude Code.
 | `Makefile` | `build`, `test`, `test-area`, `e2e`, `e2e-update`, `fmt`, `vet`, `lint`, `vuln`, `cover`, `check`, `tools`. Needs Go 1.24 or newer. |
 | `internal/testkit/golden.go` | `Golden` and `GoldenJSON` helpers that write and verify E2E artifacts under `testdata/e2e/`. |
 
-From your project's root:
+These are copied from a clone or an unpacked release; the `base` command doesn't install them. From your project's root:
 
 ```bash
 cp -Rn ~/agent-base/extras/go/. .

@@ -19,7 +19,7 @@
 
 The Go code in `cmd/base` and `internal/cli` installs the modules into a project's `AGENTS.md`. `lang/go.md` and `base.md` do apply to this code.
 
-- `make check` runs everything CI runs: format check, `go vet`, `staticcheck`, `govulncheck`, the unit tests and the end-to-end test.
+- `make check` runs what CI's `check` job runs: format check, `go vet`, `staticcheck`, `govulncheck`, the unit tests and the end-to-end test.
 - Write the test first. `internal/cli/cli_test.go` opens with the list of ways the command can fail; add to it before adding a case.
 - The end-to-end test compares against golden files in `internal/cli/testdata/e2e/`. Refresh them with `make e2e-update` and read the diff before committing.
 - The command never changes text outside its markers, and never writes to an `AGENTS.md` whose markers it can't follow. Keep a test for both when changing how the file is written.
