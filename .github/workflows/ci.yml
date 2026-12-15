@@ -17,3 +17,43 @@ jobs:
         with:
           go-version-file: go.mod
       - run: make check
+
+  test-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - run: go test -tags e2e -run TestE2E ./...
+
+  # Runs the installers the way people do, against the latest release.
+  install:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: BASE_INSTALL_DIR="$RUNNER_TEMP/bin" sh install.sh
+      - run: |
+          "$RUNNER_TEMP/bin/base" version
+          mkdir "$RUNNER_TEMP/project" && cd "$RUNNER_TEMP/project"
+          "$RUNNER_TEMP/bin/base" init go
+          "$RUNNER_TEMP/bin/base" status
+
+  install-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: |
+          $env:BASE_INSTALL_DIR = "$env:RUNNER_TEMP\bin"
+          Get-Content -Raw install.ps1 | Invoke-Expression
+          base version
+          New-Item -ItemType Directory "$env:RUNNER_TEMP\project" | Out-Null
+          Set-Location "$env:RUNNER_TEMP\project"
+          base init go
+          base status
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

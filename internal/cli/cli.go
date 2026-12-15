@@ -368,13 +368,14 @@ func (a *App) readFile(name string) (string, bool, error) {
 	return string(b), err == nil, err
 }
 
-// load reads AGENTS.md. A missing file is an empty document.
+// load reads AGENTS.md. A missing file is an empty document. The document
+// is handled with "\n" line endings; save puts the file's own back.
 func (a *App) load() (d *doc, original string, err error) {
 	original, _, err = a.readFile(agentsFile)
 	if err != nil {
 		return nil, "", err
 	}
-	return parse(original), original, nil
+	return parse(strings.ReplaceAll(original, "\r\n", "\n")), original, nil
 }
 
 // loadForChange is load for commands that write: it refuses a file whose
@@ -395,8 +396,11 @@ func (a *App) loadForChange() (*doc, string, error) {
 // failure can't leave it half written.
 func (a *App) save(d *doc, original string) error {
 	content := d.render()
-	if content == original {
+	if content == strings.ReplaceAll(original, "\r\n", "\n") {
 		return nil
+	}
+	if strings.Contains(original, "\r\n") {
+		content = strings.ReplaceAll(content, "\n", "\r\n")
 	}
 	mode := fs.FileMode(0o644)
 	if info, err := os.Stat(a.path(agentsFile)); err == nil {

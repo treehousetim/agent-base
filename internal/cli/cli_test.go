@@ -14,6 +14,8 @@ package cli
 //  - markers: unclosed, stray close, nested, duplicate, malformed. No
 //    command may write to a file whose markers it can't trust.
 //  - modules: the same name in two folders; the real files must load.
+//  - line endings: an AGENTS.md with Windows line endings must keep
+//    them, and its modules must not look edited.
 
 import (
 	"bytes"
@@ -428,5 +430,38 @@ func TestRealModulesLoad(t *testing.T) {
 	}
 	if got := headings(p.read("AGENTS.md")); strings.Join(got, ",") != "base,go,php,typescript,security,ui" {
 		t.Errorf("blocks = %v", got)
+	}
+}
+
+func TestWindowsLineEndingsAreKept(t *testing.T) {
+	original := "# Mine\r\n\r\nMy notes.\r\n"
+	p := newProject(t)
+	p.write("AGENTS.md", original)
+	p.mustRun(fsV1, "v0.0.1", "init", "go")
+
+	agents := p.read("AGENTS.md")
+	if strings.Contains(strings.ReplaceAll(agents, "\r\n", ""), "\n") {
+		t.Errorf("a line was written without the file's line ending:\n%q", agents)
+	}
+	if !strings.HasSuffix(agents, "<!-- /base:go -->\r\n\r\n"+original) {
+		t.Errorf("own text changed:\n%q", agents)
+	}
+
+	out := p.mustRun(fsV1, "v0.0.1", "status")
+	if strings.Contains(out, "edited") {
+		t.Errorf("modules look edited:\n%s", out)
+	}
+	before := p.read("AGENTS.md")
+	p.mustRun(fsV1, "v0.0.2", "upgrade")
+	if p.read("AGENTS.md") != before {
+		t.Error("an upgrade with nothing to do rewrote the file")
+	}
+	p.mustRun(fsV2, "v0.0.2", "upgrade")
+	if !strings.Contains(p.read("AGENTS.md"), "- Run go vet.\r\n<!-- /base:go -->\r\n") {
+		t.Errorf("upgrade didn't keep the line endings:\n%q", p.read("AGENTS.md"))
+	}
+	p.mustRun(fsV2, "v0.0.2", "remove", "go", "base")
+	if got := p.read("AGENTS.md"); got != original {
+		t.Errorf("after remove: %q, want %q", got, original)
 	}
 }

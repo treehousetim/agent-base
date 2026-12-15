@@ -1,0 +1,3 @@
+# The same line endings on every system: the modules are hashed, the
+# golden files are compared byte for byte, and install.sh is run by sh.
+* text=auto eol=lf

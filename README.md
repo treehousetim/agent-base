@@ -19,13 +19,25 @@ You can install them by hand, by copying text, or with the `base` command, which
 
 `base` adds modules to your `AGENTS.md`, shows what's installed, and upgrades modules without touching your own text or your edits.
 
-Get it with Go:
+On macOS or Linux:
 
 ```bash
-go install github.com/treehousetim/agent-base/cmd/base@latest
+/bin/sh -c "$(curl -fsSL https://raw.githubusercontent.com/treehousetim/agent-base/main/install.sh)"
 ```
 
-Or download the binary for your system from the [releases page](https://github.com/treehousetim/agent-base/releases) and put it on your `PATH`.
+It downloads the latest release for your system, checks it against the release's checksums, and puts `base` in `/usr/local/bin` if you can write there, otherwise in `~/.local/bin`. Run the same line again to update. Two environment variables change what it does: `BASE_VERSION` picks a release, such as `v0.0.3`, and `BASE_INSTALL_DIR` picks the folder.
+
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/treehousetim/agent-base/main/install.ps1 | iex
+```
+
+It does the same, puts `base.exe` in `%LOCALAPPDATA%\Programs\base`, and adds that folder to your `PATH`. It reads the same two settings, as environment variables.
+
+With Go installed, `go install github.com/treehousetim/agent-base/cmd/base@latest` works on any system.
+
+To uninstall, delete the `base` file. `command -v base` shows where it is.
 
 Then, from your project's root:
 
@@ -63,7 +75,7 @@ The opening marker records the version the text came from and a hash of it. Noth
 - **A module you edited is kept.** `upgrade` and `remove` leave it alone and say so. `base diff` shows your changes, and `--force` overrides.
 - **Markers must stay on their own lines.** If one is deleted or damaged, `base` reports the line and changes nothing until you fix it.
 
-The modules are built into the `base` binary. To get newer ones, install a newer `base`, then run `base upgrade`. If someone else upgraded the project with a newer `base` than yours, yours tells you to update and leaves those modules alone.
+The modules are built into the `base` binary. To get newer ones, run the install line again, then run `base upgrade`. If someone else upgraded the project with a newer `base` than yours, yours tells you to update and leaves those modules alone.
 
 ## Install by hand
 
@@ -122,7 +134,7 @@ Those versions installed kits with `install.sh`. The installer and the `go` and 
 2. Delete `.agent-base/`, and `agent-rules/` if you have it.
 3. Keep everything else. Your `Makefile`, `.claude/` files and `internal/testkit/golden.go` are unchanged, and now live in [`extras/go`](extras/README.md).
 
-The old installer is still in the `v0.0.2` tag.
+The old installer is still in the `v0.0.2` tag. The `install.sh` here now is a different script: it installs the `base` command.
 
 ## Writing a module
 
