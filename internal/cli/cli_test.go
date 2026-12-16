@@ -16,6 +16,9 @@ package cli
 //  - modules: the same name in two folders; the real files must load.
 //  - line endings: an AGENTS.md with Windows line endings must keep
 //    them, and its modules must not look edited.
+//  - options: every usual spelling of help and version must work, in any
+//    position, and change nothing; an unknown option must not be taken
+//    for a module name.
 //  - stacks: a stack must bring its parts; a part already installed is
 //    left alone; the parts line must not be installed; a stack that names
 //    a missing part or another stack is an error.
@@ -538,5 +541,36 @@ func TestStackWithABadPartsLine(t *testing.T) {
 		if p.exists("AGENTS.md") {
 			t.Errorf("%s: AGENTS.md was written", name)
 		}
+	}
+}
+
+func TestHelpAndVersionSpellings(t *testing.T) {
+	p := newProject(t)
+	for _, arg := range []string{"-v", "-V", "--version", "version"} {
+		if code, out := p.run(fsV1, "v0.0.1", arg); code != 0 || out != "base v0.0.1\n" {
+			t.Errorf("base %s: exit %d, output %q", arg, code, out)
+		}
+	}
+	for _, args := range [][]string{{"-h"}, {"--help"}, {"-?"}, {"?"}, {"help"}, {"add", "--help"}, {"init", "go", "-h"}, {"help", "add"}} {
+		code, out := p.run(fsV1, "v0.0.1", args...)
+		if code != 0 || !strings.Contains(out, "Usage:") {
+			t.Errorf("base %v: exit %d\n%s", args, code, out)
+		}
+	}
+	if p.exists("AGENTS.md") {
+		t.Error("asking for help wrote AGENTS.md")
+	}
+}
+
+func TestUnknownOption(t *testing.T) {
+	p := newProject(t)
+	for _, args := range [][]string{{"--bogus"}, {"add", "--bogus"}, {"init", "-x", "go"}} {
+		code, out := p.run(fsV1, "v0.0.1", args...)
+		if code != 2 || !strings.Contains(out, "option") {
+			t.Errorf("base %v: exit %d\n%s", args, code, out)
+		}
+	}
+	if p.exists("AGENTS.md") {
+		t.Error("an unknown option still wrote AGENTS.md")
 	}
 }

@@ -59,7 +59,8 @@ Usage:
   base diff [module...]      compare installed modules with this version of base
   base upgrade [module...]   update modules you haven't edited (--force updates all)
   base start                 print the directive for starting a new project
-  base version               print the version
+  base version               print the version (also -v, --version)
+  base help                  print this (also -h, --help, -?)
 
 Run it from the project's root. Text outside the module markers in AGENTS.md
 is yours and is never changed.
@@ -99,10 +100,19 @@ var errUsage = errors.New("usage")
 func (a *App) Run(args []string) int {
 	var force bool
 	var rest []string
-	for _, arg := range args {
-		if arg == "--force" {
+	for i, arg := range args {
+		switch {
+		case arg == "-h", arg == "--help", arg == "-?", arg == "?", arg == "help":
+			fmt.Fprint(a.Out, usage)
+			return 0
+		case i == 0 && (arg == "-v" || arg == "-V" || arg == "--version"):
+			rest = append(rest, "version")
+		case arg == "--force":
 			force = true
-		} else {
+		case strings.HasPrefix(arg, "-"):
+			fmt.Fprintf(a.Err, "base: unknown option %q. Run \"base help\" for the list\n", arg)
+			return 2
+		default:
 			rest = append(rest, arg)
 		}
 	}
@@ -138,10 +148,8 @@ func (a *App) Run(args []string) int {
 		err = a.upgrade(names, force)
 	case "start":
 		err = a.start()
-	case "version", "--version":
+	case "version":
 		fmt.Fprintf(a.Out, "base %s\n", a.Version)
-	case "help", "--help", "-h":
-		fmt.Fprint(a.Out, usage)
 	default:
 		err = fmt.Errorf("%w: unknown command %q. Run \"base help\" for the list", errUsage, cmd)
 	}
