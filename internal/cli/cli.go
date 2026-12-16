@@ -54,7 +54,8 @@ Usage:
   base init [module...]      add the base instructions, plus any modules named
   base add <module...>       add modules; a stack brings its parts with it
   base remove <module...>    remove modules (--force removes one you edited)
-  base list                  show every module and which are installed
+  base list                  show every module, with a check mark on those installed
+  base list installed        show only those (also -i, or any start of the word)
   base status                show installed modules and whether they're current
   base diff [module...]      compare installed modules with this version of base
   base upgrade [module...]   update modules you haven't edited (--force updates all)
@@ -81,6 +82,9 @@ type App struct {
 	// installed binary. Only self-update uses them.
 	Releases string
 	Exe      string
+
+	// Bold says Out is a terminal that shows bold text.
+	Bold bool
 }
 
 type module struct {
@@ -106,7 +110,7 @@ var errUsage = errors.New("usage")
 // Run executes one command and returns the process exit code:
 // 0 for success, 1 for a failure, 2 for a mistake in the command line.
 func (a *App) Run(args []string) int {
-	var force bool
+	var force, installedOnly bool
 	var rest []string
 	for i, arg := range args {
 		switch {
@@ -117,6 +121,8 @@ func (a *App) Run(args []string) int {
 			rest = append(rest, "version")
 		case arg == "--force":
 			force = true
+		case arg == "-i", arg == "--installed":
+			installedOnly = true
 		case strings.HasPrefix(arg, "-"):
 			fmt.Fprintf(a.Err, "base: unknown option %q. Run \"base help\" for the list\n", arg)
 			return 2
@@ -129,6 +135,10 @@ func (a *App) Run(args []string) int {
 		return 2
 	}
 	cmd, names := rest[0], rest[1:]
+	if installedOnly && cmd != "list" {
+		fmt.Fprintln(a.Err, "base: -i belongs to \"base list\". Run \"base help\" for the list")
+		return 2
+	}
 
 	var err error
 	switch cmd {
@@ -147,7 +157,20 @@ func (a *App) Run(args []string) int {
 			err = a.remove(names, force)
 		}
 	case "list":
-		err = a.list()
+		// "installed" may be shortened, and a shell that finds no file to
+		// match passes i* through as typed.
+		word := ""
+		if len(names) == 1 {
+			word = strings.ToLower(strings.TrimSuffix(names[0], "*"))
+		}
+		switch {
+		case len(names) == 0:
+			err = a.list(installedOnly)
+		case word != "" && strings.HasPrefix("installed", word):
+			err = a.list(true)
+		default:
+			err = fmt.Errorf("%w: list takes nothing, or \"installed\" to show only what is installed", errUsage)
+		}
 	case "status":
 		err = a.status()
 	case "diff":
@@ -573,7 +596,7 @@ func (a *App) remove(wanted []string, force bool) error {
 	return a.save(d, original)
 }
 
-func (a *App) list() error {
+func (a *App) list(installedOnly bool) error {
 	mods, err := a.loadModules()
 	if err != nil {
 		return err
@@ -582,19 +605,31 @@ func (a *App) list() error {
 	if err != nil {
 		return err
 	}
+	shown := 0
 	for _, m := range mods {
 		group := m.Group
 		if group == "" {
 			group = "-"
 		}
-		state := ""
-		if b, ok := d.block(m.Name); ok {
-			state = "installed " + b.Version
+		mark, state := " ", ""
+		b, installed := d.block(m.Name)
+		if installed {
+			mark, state = "✓", "installed "+b.Version
+		} else if installedOnly {
+			continue
 		}
 		if len(m.Parts) > 0 {
 			state = strings.TrimSpace("with " + strings.Join(m.Parts, ", ") + "  " + state)
 		}
-		fmt.Fprintln(a.Out, strings.TrimRight(fmt.Sprintf("  %-16s %-6s %s", m.Name, group, state), " "))
+		line := strings.TrimRight(fmt.Sprintf("%s %-16s %-6s %s", mark, m.Name, group, state), " ")
+		if installed && a.Bold {
+			line = "\x1b[1m" + line + "\x1b[0m"
+		}
+		fmt.Fprintln(a.Out, line)
+		shown++
+	}
+	if shown == 0 {
+		fmt.Fprintln(a.Out, "No modules are installed here. Run \"base init\" to start.")
 	}
 	return nil
 }

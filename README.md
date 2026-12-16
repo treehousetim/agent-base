@@ -50,7 +50,8 @@ That adds the base instructions and the modules you named to the top of `AGENTS.
 | `base init [module...]` | Adds the base instructions, plus any modules named. |
 | `base add <module...>` | Adds modules in a fixed order: base, then languages, stacks and areas. A stack brings its parts. |
 | `base remove <module...>` | Removes the modules named, and refuses one you edited unless you pass `--force`. Removing a stack leaves its parts. |
-| `base list` | Shows every module, each stack's parts, and which are installed. |
+| `base list` | Shows every module and each stack's parts. Installed modules have a check mark, and are bold in a terminal. |
+| `base list installed` | Shows only the installed modules. `base list -i` and any start of the word, such as `base list i`, do the same. |
 | `base status` | Shows installed modules, whether each is current, edited or has an update, and whether your agents will read the file. |
 | `base diff [module...]` | Compares installed modules with the ones in your version of `base`. |
 | `base upgrade [module...]` | Updates modules you haven't edited. |

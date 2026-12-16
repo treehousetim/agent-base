@@ -24,6 +24,10 @@ package cli
 //    that isn't a release must all leave the installed file as it was;
 //    the latest release must not be downloaded again; no leftover files.
 //  - network: no command but self-update may use it.
+//  - list: every spelling of the installed filter must show only what is
+//    installed; an installed module must carry a check mark, and bold
+//    only when the output is a terminal; any other word after list, and
+//    -i on another command, is an error.
 //  - stacks: a stack must bring its parts; a part already installed is
 //    left alone; the parts line must not be installed; a stack that names
 //    a missing part or another stack is an error.
@@ -577,5 +581,50 @@ func TestUnknownOption(t *testing.T) {
 	}
 	if p.exists("AGENTS.md") {
 		t.Error("an unknown option still wrote AGENTS.md")
+	}
+}
+
+func TestListInstalledOnly(t *testing.T) {
+	p := newProject(t)
+	p.mustRun(fsV1, "v0.0.1", "init", "go")
+	for _, arg := range []string{"installed", "-i", "--installed", "i", "i*", "inst", "inst*", "INSTALLED"} {
+		out := p.mustRun(fsV1, "v0.0.1", "list", arg)
+		lines := strings.Split(strings.TrimSpace(out), "\n")
+		if len(lines) != 2 || !strings.Contains(lines[0], "base") || !strings.Contains(lines[1], "go") || strings.Contains(out, "ui") {
+			t.Errorf("list %s:\n%s", arg, out)
+		}
+	}
+	for _, args := range [][]string{{"list", "bogus"}, {"list", "installed", "extra"}, {"status", "-i"}, {"add", "-i", "go"}} {
+		if code, out := p.run(fsV1, "v0.0.1", args...); code != 2 {
+			t.Errorf("base %v: exit %d\n%s", args, code, out)
+		}
+	}
+	empty := newProject(t)
+	if out := empty.mustRun(fsV1, "v0.0.1", "list", "installed"); !strings.Contains(out, "No modules") {
+		t.Errorf("nothing installed:\n%s", out)
+	}
+}
+
+func TestListMarksInstalledModules(t *testing.T) {
+	p := newProject(t)
+	p.mustRun(fsV1, "v0.0.1", "init", "go")
+	for _, bold := range []bool{false, true} {
+		var out bytes.Buffer
+		app := &App{Modules: fsV1, Version: "v0.0.1", Dir: p.dir, Out: &out, Err: &out, Bold: bold}
+		if code := app.Run([]string{"list"}); code != 0 {
+			t.Fatalf("exit %d\n%s", code, out.String())
+		}
+		for _, line := range strings.Split(strings.TrimSpace(out.String()), "\n") {
+			isInstalled := strings.Contains(line, "installed v0.0.1")
+			if strings.Contains(line, "✓") != isInstalled {
+				t.Errorf("check mark wrong on %q", line)
+			}
+			if strings.Contains(line, "\x1b[1m") != (isInstalled && bold) || strings.Contains(line, "\x1b[0m") != (isInstalled && bold) {
+				t.Errorf("bold=%v: wrong on %q", bold, line)
+			}
+		}
+		if !strings.Contains(out.String(), "ui") {
+			t.Errorf("list hides what isn't installed:\n%s", out.String())
+		}
 	}
 }

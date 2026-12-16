@@ -74,9 +74,9 @@ ui: removed
 [exit 0]
 
 $ base list    (base v0.0.2)
-  base             -      installed v0.0.1
-  go               lang   installed v0.0.2
-  php              lang   installed v0.0.2
+✓ base             -      installed v0.0.1
+✓ go               lang   installed v0.0.2
+✓ php              lang   installed v0.0.2
   ui               area
 [exit 0]
 
