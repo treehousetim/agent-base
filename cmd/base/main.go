@@ -4,6 +4,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 
 	agentbase "github.com/treehousetim/agent-base"
 	"github.com/treehousetim/agent-base/internal/cli"
@@ -21,6 +22,11 @@ func main() {
 		Dir:     dir,
 		Out:     os.Stdout,
 		Err:     os.Stderr,
+	}
+	if exe, err := os.Executable(); err == nil {
+		if real, err := filepath.EvalSymlinks(exe); err == nil {
+			app.Releases, app.Exe = cli.Releases, real
+		}
 	}
 	os.Exit(app.Run(os.Args[1:]))
 }

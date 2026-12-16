@@ -55,6 +55,7 @@ That adds the base instructions and the modules you named to the top of `AGENTS.
 | `base diff [module...]` | Compares installed modules with the ones in your version of `base`. |
 | `base upgrade [module...]` | Updates modules you haven't edited. |
 | `base start` | Prints the directive for starting a new project. |
+| `base self-update` | Replaces `base` with the latest release, after checking the download against the release's checksums. The only command that uses the network. |
 | `base help`, `base version` | Print the command list, or the version. `-h`, `--help`, `-?`, `-v` and `--version` work too. |
 
 ### How it keeps track
@@ -76,7 +77,9 @@ The opening marker records the version the text came from and a hash of it. Noth
 
 ### Update or uninstall
 
-The modules are built into the `base` binary. To get newer ones, run the install line again, then run `base upgrade` in each project. If someone else upgraded a project with a newer `base` than yours, yours tells you to update and leaves those modules alone.
+The modules are built into the `base` binary. To get newer ones, run `base self-update`, then run `base upgrade` in each project. Running the install line again does the same as `base self-update`. If someone else upgraded a project with a newer `base` than yours, yours tells you to update and leaves those modules alone.
+
+`base` never checks for a new release by itself. `base self-update` is the only command that uses the network.
 
 To uninstall, delete the `base` file. `command -v base`, or `Get-Command base` in PowerShell, shows where it is.
 

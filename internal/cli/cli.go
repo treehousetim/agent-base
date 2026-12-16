@@ -59,8 +59,11 @@ Usage:
   base diff [module...]      compare installed modules with this version of base
   base upgrade [module...]   update modules you haven't edited (--force updates all)
   base start                 print the directive for starting a new project
+  base self-update           replace this program with the latest release
   base version               print the version (also -v, --version)
   base help                  print this (also -h, --help, -?)
+
+self-update is the only command that uses the network.
 
 Run it from the project's root. Text outside the module markers in AGENTS.md
 is yours and is never changed.
@@ -73,6 +76,11 @@ type App struct {
 	Dir     string // the project root
 	Out     io.Writer
 	Err     io.Writer
+
+	// Releases is the address releases are published at, and Exe the
+	// installed binary. Only self-update uses them.
+	Releases string
+	Exe      string
 }
 
 type module struct {
@@ -148,6 +156,8 @@ func (a *App) Run(args []string) int {
 		err = a.upgrade(names, force)
 	case "start":
 		err = a.start()
+	case "self-update":
+		err = a.selfUpdate()
 	case "version":
 		fmt.Fprintf(a.Out, "base %s\n", a.Version)
 	default:

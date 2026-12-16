@@ -24,6 +24,7 @@ The Go code in `cmd/base` and `internal/cli` installs the modules into a project
 - Write the test first. `internal/cli/cli_test.go` opens with the list of ways the command can fail; add to it before adding a case.
 - The end-to-end test compares against golden files in `internal/cli/testdata/e2e/`. Refresh them with `make e2e-update` and read the diff before committing.
 - The command never changes text outside its markers, and never writes to an `AGENTS.md` whose markers it can't follow. Keep a test for both when changing how the file is written.
+- `base self-update` is the only command that uses the network. `TestOnlySelfUpdateUsesTheNetwork` holds the others to that: add a new command to its list.
 - `install.sh` and `install.ps1` download a release binary. Each release carries its own copy of both, and people run the latest release's. CI runs the copies in the repository on macOS, Linux and Windows. Keep the two in step.
 - The modules are embedded by `embed.go`. A new module folder must be added to its pattern, and to `groups` in `internal/cli/cli.go`.
 

@@ -19,6 +19,11 @@ package cli
 //  - options: every usual spelling of help and version must work, in any
 //    position, and change nothing; an unknown option must not be taken
 //    for a module name.
+//  - self-update: a bad or missing checksum, an archive without the
+//    binary, no release found, a folder it can't write to, and a build
+//    that isn't a release must all leave the installed file as it was;
+//    the latest release must not be downloaded again; no leftover files.
+//  - network: no command but self-update may use it.
 //  - stacks: a stack must bring its parts; a part already installed is
 //    left alone; the parts line must not be installed; a stack that names
 //    a missing part or another stack is an error.
