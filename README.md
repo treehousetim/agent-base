@@ -11,7 +11,7 @@ Install them with the `base` command, which also keeps them up to date, or by ha
 | [`base.md`](base.md) | Every project: how to work, tests, verifying before claiming done, security, dependencies, commits, writing. |
 | `lang/` | A language, with its framework where there is one: [Go](lang/go.md), [JavaScript with Vue](lang/javascript-vue.md), [PHP with Slim](lang/php-slim.md), [TypeScript](lang/typescript.md). |
 | `stack/` | A whole application, which brings its parts with it: [`spa-php`](stack/spa-php.md) is a Vue front end on a PHP Slim backend, and [`spa-go`](stack/spa-go.md) is the same on Go. Both use PostgreSQL. |
-| `area/` | A concern that cuts across the code: [deployment](area/deploy.md), [PostgreSQL](area/postgres.md), [security](area/security.md), [user interfaces](area/ui.md). |
+| `area/` | A concern that cuts across the code: [bug hunting](area/bug-hunt.md), [deployment](area/deploy.md), [PostgreSQL](area/postgres.md), [security](area/security.md), [user interfaces](area/ui.md). |
 | [`start.md`](start.md) | A one-time directive for starting a new project. Not part of `AGENTS.md`. |
 | [`extras/`](extras/README.md) | Optional skills, subagents, hooks and tooling for particular stacks and agents. |
 
