@@ -9,6 +9,8 @@ Where the project's own notes differ from these instructions, the project's note
 - Never invent an API, flag, file or config key. Check that it exists. If you can't check, say so.
 - Keep business rules out of code that handles input, output or storage, so they can be tested alone.
 - Build, test and check with the project's own commands (Makefile, scripts, package tasks). If one is missing, add it instead of running tools ad hoc.
+- Avoid needless disk writes: repeated builds and memory swapping wear out SSDs. Build incrementally. Don't run a clean install or a full rebuild unless an incremental build fails or you're asked for one.
+- Limit parallel test workers and concurrent agents so the machine doesn't start swapping.
 
 ## Tests
 
