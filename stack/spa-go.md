@@ -1,4 +1,4 @@
-<!-- parts: go javascript-vue postgres -->
+<!-- require: lang/go lang/javascript-vue area/postgres -->
 # Single-page app with a Go backend
 
 - Layout: the Go module is at the repository root. The front end is in `frontend/`, and Vite builds it into `frontend/dist/`.

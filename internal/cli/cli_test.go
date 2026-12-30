@@ -28,10 +28,11 @@ package cli
 //    installed; an installed module must carry a check mark, and bold
 //    only when the output is a terminal; any other word after list, and
 //    -i on another command, is an error.
-//  - stacks: a stack must bring its parts; a part already installed is
-//    left alone; the parts line must not be installed; a stack that names
-//    a missing part or another stack, or that has a require line, is
-//    an error.
+//  - stacks: a stack must bring the modules it requires; one already
+//    installed is left alone; the require line must not be installed; a
+//    stack names each by path, as lang/go; a stack that names
+//    a missing module, another stack, a module under the wrong folder or
+//    one with no folder, or that has a parts line, is an error.
 //  - kits: a kit must bring the kits it names, and theirs; a kit must
 //    sit after every kit it names, whatever the file names sort as; a kit
 //    that names a missing module, a module that isn't a kit, itself, or
@@ -503,10 +504,10 @@ var fsStack = fstest.MapFS{
 	"base.md":      {Data: []byte("# Base\n\n- Be careful.\n")},
 	"lang/go.md":   {Data: []byte("# Go\n\n- Use gofmt.\n")},
 	"area/ui.md":   {Data: []byte("# UI\n\n- No emoji.\n")},
-	"stack/spa.md": {Data: []byte("<!-- parts: go ui -->\n# SPA\n\n- The two halves agree on errors.\n")},
+	"stack/spa.md": {Data: []byte("<!-- require: lang/go area/ui -->\n# SPA\n\n- The two halves agree on errors.\n")},
 }
 
-func TestStackInstallsItsParts(t *testing.T) {
+func TestStackInstallsWhatItRequires(t *testing.T) {
 	p := newProject(t)
 	out := p.mustRun(fsStack, "v0.0.1", "init", "spa")
 
@@ -514,8 +515,8 @@ func TestStackInstallsItsParts(t *testing.T) {
 	if got := headings(agents); strings.Join(got, ",") != "base,go,spa,ui" {
 		t.Errorf("blocks = %v, want base, go, spa, ui", got)
 	}
-	if strings.Contains(agents, "parts:") {
-		t.Errorf("the parts line was installed:\n%s", agents)
+	if strings.Contains(agents, "require:") {
+		t.Errorf("the require line was installed:\n%s", agents)
 	}
 	if !strings.Contains(agents, "<!-- base:spa v0.0.1 "+hashOf("# SPA\n\n- The two halves agree on errors.")+" -->\n# SPA\n") {
 		t.Errorf("the stack's own text is wrong:\n%s", agents)
@@ -547,13 +548,19 @@ func TestStackLeavesAnInstalledPartAlone(t *testing.T) {
 	}
 }
 
-func TestStackWithABadPartsLine(t *testing.T) {
-	for name, parts := range map[string]string{"missing part": "parts: go cobol", "another stack": "parts: go other", "a require line": "require: lang/go"} {
+func TestStackWithABadRequireLine(t *testing.T) {
+	for name, parts := range map[string]string{
+		"missing module": "require: lang/go lang/cobol",
+		"another stack":  "require: lang/go stack/other",
+		"wrong folder":   "require: area/go",
+		"no folder":      "require: go",
+		"a parts line":   "parts: go",
+	} {
 		p := newProject(t)
 		bad := fstest.MapFS{
 			"base.md":        {Data: []byte("# Base\n")},
 			"lang/go.md":     {Data: []byte("# Go\n")},
-			"stack/other.md": {Data: []byte("<!-- parts: go -->\n# Other\n")},
+			"stack/other.md": {Data: []byte("<!-- require: lang/go -->\n# Other\n")},
 			"stack/spa.md":   {Data: []byte("<!-- " + parts + " -->\n# SPA\n")},
 		}
 		code, out := p.run(bad, "v0.0.1", "init", "spa")

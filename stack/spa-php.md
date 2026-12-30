@@ -1,4 +1,4 @@
-<!-- parts: php-slim javascript-vue postgres -->
+<!-- require: lang/php-slim lang/javascript-vue area/postgres -->
 # Single-page app with a PHP backend
 
 - Layout: the backend is at the repository root, with `public/` as the web root. The front end is in `frontend/`, and Vite builds it into `public/assets/`.

@@ -53,7 +53,7 @@ const usage = `base installs agent-base modules into a project's AGENTS.md.
 
 Usage:
   base init [module...]      add the base instructions, plus any modules named
-  base add <module...>       add modules; a stack brings its parts, a kit the kits it requires
+  base add <module...>       add modules; a stack or kit brings the modules it requires
   base remove <module...>    remove modules (--force removes one you edited)
   base list                  show every module, with a check mark on those installed
   base list installed        show only those (also -i, or any start of the word)
@@ -92,8 +92,10 @@ type module struct {
 	Name  string
 	Group string   // "" for base, otherwise the folder it lives in
 	Text  string   // without a trailing newline
-	Parts []string // the modules a stack names as parts, or the kits a kit requires
-	When  string   // for a kit: the work its rules apply to
+	Parts []string // the modules a stack or a kit requires, by name
+
+	partFolders []string // the folder each of Parts was named under
+	When        string   // for a kit: the work its rules apply to
 	// Pointer is, for a kit, the line installed in AGENTS.md. It names the
 	// kit's file and, before it, the files of the kits it builds on.
 	Pointer string
@@ -126,17 +128,17 @@ const kitDir = "agents/kit"
 // It follows the require line if there is one, and is not installed.
 var whenRe = regexp.MustCompile(`^<!-- when: (\S(?:.*\S)?) -->$`)
 
-// partsRe matches the first line of a stack or kit file, which names its parts:
+// partsRe matches the line that named a stack's or kit's modules before the
+// require line replaced it. A file that still has one is refused.
+var partsRe = regexp.MustCompile(`^<!-- parts: .* -->$`)
+
+// requireRe matches the first line of a stack or kit file, which names the
+// modules it brings with it, each by its path:
 //
-//	<!-- parts: php-slim javascript-vue postgres -->
+//	<!-- require: lang/php-slim lang/javascript-vue area/postgres -->
+//	<!-- require: kit/crm kit/money -->
 //
 // The line is read by base and is not part of the installed text.
-var partsRe = regexp.MustCompile(`^<!-- parts: ([a-z0-9][a-z0-9 -]*) -->$`)
-
-// requireRe matches the first line of a kit file that builds on other kits,
-// which names each by its path:
-//
-//	<!-- require: kit/crm kit/money -->
 var requireRe = regexp.MustCompile(`^<!-- require: ([a-z0-9][a-z0-9/ -]*) -->$`)
 
 // groups are the module folders, in the order their modules are installed.
@@ -251,21 +253,24 @@ func (a *App) loadModules() ([]module, error) {
 		m := module{Name: name, Group: group, Text: normalize(string(b))}
 		first, rest, _ := strings.Cut(m.Text, "\n")
 		first = strings.TrimRight(first, " \t")
-		switch parts, require := partsRe.FindStringSubmatch(first), requireRe.FindStringSubmatch(first); {
-		case parts != nil && group == "kit":
-			return fmt.Errorf("kit %q has a parts line. A kit names the kits it needs as <!-- require: kit/name -->", name)
-		case require != nil && group != "kit":
-			return fmt.Errorf("%s has a require line. Only a kit can have one", path)
-		case parts != nil:
-			m.Parts = strings.Fields(parts[1])
-			m.Text = normalize(rest)
+		switch require := requireRe.FindStringSubmatch(first); {
+		case partsRe.MatchString(first):
+			return fmt.Errorf("%s has a parts line. Name the modules it requires by path, as <!-- require: folder/name -->", path)
+		case require != nil && group != "stack" && group != "kit":
+			return fmt.Errorf("%s has a require line. Only a stack or a kit can have one", path)
 		case require != nil:
-			for _, kit := range strings.Fields(require[1]) {
-				bare, isKit := strings.CutPrefix(kit, "kit/")
-				if !isKit || bare == "" || strings.Contains(bare, "/") {
-					return fmt.Errorf("kit %q requires %q, which isn't a kit. Name it by its path, as kit/name", name, kit)
+			for _, want := range strings.Fields(require[1]) {
+				folder, bare, ok := strings.Cut(want, "/")
+				switch {
+				case !ok || bare == "" || strings.Contains(bare, "/") || !slices.Contains(groups, folder):
+					return fmt.Errorf("%s %q requires %q, which isn't a module's path. Name it as folder/name, such as kit/money", group, name, want)
+				case group == "kit" && folder != "kit":
+					return fmt.Errorf("kit %q requires %q, which isn't a kit", name, want)
+				case group == "stack" && folder == "stack":
+					return fmt.Errorf("stack %q requires another stack: %q", name, want)
 				}
 				m.Parts = append(m.Parts, bare)
+				m.partFolders = append(m.partFolders, folder)
 			}
 			m.Text = normalize(rest)
 		}
@@ -302,21 +307,10 @@ func (a *App) loadModules() ([]module, error) {
 		}
 	}
 	for _, m := range mods {
-		kind := "stack"
-		if m.Group == "kit" {
-			kind = "kit"
-		}
-		for _, part := range m.Parts {
-			switch other, _ := find(mods, part); {
-			case other.Name == "":
-				if kind == "kit" {
-					return nil, fmt.Errorf("kit %q requires a kit that doesn't exist: kit/%s", m.Name, part)
-				}
-				return nil, fmt.Errorf("%s %q names a part that doesn't exist: %q", kind, m.Name, part)
-			case kind == "kit" && other.Group != "kit":
-				return nil, fmt.Errorf("kit %q names a part that isn't a kit: %q", m.Name, part)
-			case kind == "stack" && other.Group == "stack":
-				return nil, fmt.Errorf("stack %q names another stack as a part: %q", m.Name, part)
+		for i, part := range m.Parts {
+			want := m.partFolders[i] + "/" + part
+			if other, _ := find(mods, part); other.Name == "" || other.Group != m.partFolders[i] {
+				return nil, fmt.Errorf("%s %q requires a module that doesn't exist: %s", m.Group, m.Name, want)
 			}
 		}
 	}
@@ -345,7 +339,7 @@ func (a *App) loadModules() ([]module, error) {
 // error.
 func kitsAfterTheirParts(mods []module) ([]module, error) {
 	var out []module
-	state := map[string]int{} // 1 while a kit's parts are being placed, 2 once it is placed
+	state := map[string]int{} // 1 while the kits a kit requires are being placed, 2 once it is placed
 	var place func(m module) error
 	place = func(m module) error {
 		switch state[m.Name] {
@@ -377,7 +371,7 @@ func kitsAfterTheirParts(mods []module) ([]module, error) {
 	return out, nil
 }
 
-// withParts puts in front of each module the parts it names, and theirs.
+// withParts puts in front of each module the modules it requires, and theirs.
 func withParts(mods []module, wanted []string) []string {
 	var out []string
 	var add func(name string)
