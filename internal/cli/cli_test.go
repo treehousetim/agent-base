@@ -31,6 +31,16 @@ package cli
 //  - stacks: a stack must bring its parts; a part already installed is
 //    left alone; the parts line must not be installed; a stack that names
 //    a missing part or another stack is an error.
+//  - kits: a kit must bring the kits it names, and theirs; a kit must
+//    sit after every kit it names, whatever the file names sort as; a kit
+//    that names a missing module, a module that isn't a kit, itself, or
+//    a kit that leads back to it is an error.
+//  - kit files: a kit's rules must go into a file of their own and only
+//    a pointer line into AGENTS.md; a file base didn't write must never
+//    be overwritten or deleted; an edited or missing kit file must show
+//    in status; remove must take the file and its empty folders with it;
+//    upgrade must rewrite the file, restore a missing one and keep an
+//    edited one; a kit that doesn't say when to read it is an error.
 
 import (
 	"bytes"
@@ -549,6 +559,234 @@ func TestStackWithABadPartsLine(t *testing.T) {
 		}
 		if p.exists("AGENTS.md") {
 			t.Errorf("%s: AGENTS.md was written", name)
+		}
+	}
+}
+
+var fsKit = fstest.MapFS{
+	"base.md":        {Data: []byte("# Base\n\n- Be careful.\n")},
+	"lang/go.md":     {Data: []byte("# Go\n\n- Use gofmt.\n")},
+	"kit/crm.md":     {Data: []byte("<!-- when: working on people -->\n# CRM\n\n- One record per person.\n")},
+	"kit/crm-b2b.md": {Data: []byte("<!-- parts: crm -->\n<!-- when: working on companies -->\n# B2B\n\n- The company carries the stage.\n")},
+	"kit/bids.md":    {Data: []byte("<!-- parts: crm-b2b -->\n<!-- when: working on bids -->\n# Bids\n\n- A bid has a job site.\n")},
+}
+
+// fsKitV2 changes the rules of crm.
+var fsKitV2 = fstest.MapFS{
+	"base.md":        fsKit["base.md"],
+	"lang/go.md":     fsKit["lang/go.md"],
+	"kit/crm.md":     {Data: []byte("<!-- when: working on people -->\n# CRM\n\n- One record per person.\n- Log every stage change.\n")},
+	"kit/crm-b2b.md": fsKit["kit/crm-b2b.md"],
+	"kit/bids.md":    fsKit["kit/bids.md"],
+}
+
+func TestKitInstallsTheKitsItNames(t *testing.T) {
+	p := newProject(t)
+	out := p.mustRun(fsKit, "v0.0.1", "init", "crm-b2b")
+	agents := p.read("AGENTS.md")
+	// crm-b2b.md sorts before crm.md, and must still be installed after it.
+	if got := headings(agents); strings.Join(got, ",") != "base,crm,crm-b2b" {
+		t.Errorf("blocks = %v, want base, crm, crm-b2b", got)
+	}
+	for _, name := range []string{"crm: added", "crm-b2b: added"} {
+		if !strings.Contains(out, name) {
+			t.Errorf("output lacks %q:\n%s", name, out)
+		}
+	}
+	if out := p.mustRun(fsKit, "v0.0.1", "list"); !strings.Contains(out, "with crm") {
+		t.Errorf("list doesn't show what the kit names:\n%s", out)
+	}
+}
+
+func TestKitRulesGoInTheirOwnFile(t *testing.T) {
+	p := newProject(t)
+	p.mustRun(fsKit, "v0.0.1", "init", "crm-b2b")
+	agents := p.read("AGENTS.md")
+	for _, absent := range []string{"One record per person", "The company carries the stage", "parts:", "when:"} {
+		if strings.Contains(agents, absent) {
+			t.Errorf("AGENTS.md holds %q:\n%s", absent, agents)
+		}
+	}
+	for _, line := range []string{
+		"- When working on people, read `agents/kit/crm.md` before changing anything.\n<!-- /base:crm -->",
+		"- When working on companies, read `agents/kit/crm.md`, then `agents/kit/crm-b2b.md` before changing anything.\n<!-- /base:crm-b2b -->",
+	} {
+		if !strings.Contains(agents, line) {
+			t.Errorf("AGENTS.md lacks the pointer %q:\n%s", line, agents)
+		}
+	}
+	if got := p.read("agents/kit/crm.md"); got != "# CRM\n\n- One record per person.\n" {
+		t.Errorf("agents/kit/crm.md = %q", got)
+	}
+	if got := p.read("agents/kit/crm-b2b.md"); got != "# B2B\n\n- The company carries the stage.\n" {
+		t.Errorf("agents/kit/crm-b2b.md = %q", got)
+	}
+	if out := p.mustRun(fsKit, "v0.0.1", "status"); strings.Contains(out, "edited") || strings.Contains(out, "missing") || strings.Count(out, "current") != 3 {
+		t.Errorf("status of a fresh install:\n%s", out)
+	}
+	if out := p.mustRun(fsKit, "v0.0.1", "diff"); !strings.Contains(out, "No differences.") {
+		t.Errorf("diff of a fresh install:\n%s", out)
+	}
+}
+
+func TestKitAddNeverOverwritesAFileItDidNotWrite(t *testing.T) {
+	p := newProject(t)
+	p.mustRun(fsKit, "v0.0.1", "init")
+	before := p.read("AGENTS.md")
+	if err := os.MkdirAll(filepath.Join(p.dir, "agents", "kit"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	p.write("agents/kit/crm.md", "my own notes\n")
+	code, out := p.run(fsKit, "v0.0.1", "add", "crm-b2b")
+	if code != 1 || !strings.Contains(out, "agents/kit/crm.md") {
+		t.Errorf("exit %d\n%s", code, out)
+	}
+	if p.read("agents/kit/crm.md") != "my own notes\n" || p.read("AGENTS.md") != before || p.exists("agents/kit/crm-b2b.md") {
+		t.Errorf("something was written")
+	}
+}
+
+func TestKitAddThenRemoveRestoresTheProject(t *testing.T) {
+	p := newProject(t)
+	p.mustRun(fsKit, "v0.0.1", "init", "go")
+	before := p.read("AGENTS.md")
+	p.mustRun(fsKit, "v0.0.1", "add", "crm-b2b")
+	p.mustRun(fsKit, "v0.0.1", "remove", "crm-b2b", "crm")
+	if p.read("AGENTS.md") != before {
+		t.Errorf("AGENTS.md changed:\n%s", p.read("AGENTS.md"))
+	}
+	if p.exists("agents") {
+		t.Errorf("the agents folder was left behind")
+	}
+}
+
+func TestKitRemoveKeepsWhatIsNotItsOwn(t *testing.T) {
+	p := newProject(t)
+	p.mustRun(fsKit, "v0.0.1", "init", "crm")
+	p.write("agents/kit/notes.md", "mine\n")
+	p.write("agents/kit/crm.md", p.read("agents/kit/crm.md")+"- My own rule.\n")
+	before := p.read("AGENTS.md")
+	code, out := p.run(fsKit, "v0.0.1", "remove", "crm")
+	if code != 1 || !strings.Contains(out, "your edits") {
+		t.Errorf("exit %d\n%s", code, out)
+	}
+	if p.read("AGENTS.md") != before || !p.exists("agents/kit/crm.md") {
+		t.Errorf("an edited kit was removed")
+	}
+	p.mustRun(fsKit, "v0.0.1", "remove", "--force", "crm")
+	if p.exists("agents/kit/crm.md") || p.read("agents/kit/notes.md") != "mine\n" {
+		t.Errorf("remove --force took the wrong files")
+	}
+}
+
+func TestKitStatusAndUpgrade(t *testing.T) {
+	p := newProject(t)
+	p.mustRun(fsKit, "v0.0.1", "init", "crm-b2b")
+	if out := p.mustRun(fsKitV2, "v0.0.2", "status"); !regexp.MustCompile(`crm +v0\.0\.1 +update available`).MatchString(out) {
+		t.Errorf("status doesn't show the update:\n%s", out)
+	}
+	if out := p.mustRun(fsKitV2, "v0.0.2", "diff", "crm"); !strings.Contains(out, "+ - Log every stage change.") {
+		t.Errorf("diff doesn't show the new rule:\n%s", out)
+	}
+	out := p.mustRun(fsKitV2, "v0.0.2", "upgrade")
+	if !strings.Contains(out, "crm: v0.0.1 -> v0.0.2") || strings.Contains(out, "crm-b2b:") {
+		t.Errorf("upgrade output:\n%s", out)
+	}
+	if got := p.read("agents/kit/crm.md"); got != "# CRM\n\n- One record per person.\n- Log every stage change.\n" {
+		t.Errorf("agents/kit/crm.md = %q", got)
+	}
+
+	// An edited file is kept, and shows in status and diff.
+	p.write("agents/kit/crm-b2b.md", "# B2B\n\n- My rule.\n")
+	if out := p.mustRun(fsKitV2, "v0.0.2", "status"); !regexp.MustCompile(`crm-b2b +v0\.0\.1 +edited`).MatchString(out) {
+		t.Errorf("status doesn't show the edit:\n%s", out)
+	}
+	if out := p.mustRun(fsKitV2, "v0.0.2", "diff", "crm-b2b"); !strings.Contains(out, "- - My rule.") {
+		t.Errorf("diff doesn't show the edit:\n%s", out)
+	}
+	if out := p.mustRun(fsKitV2, "v0.0.3", "upgrade"); !strings.Contains(out, "crm-b2b: kept") || p.read("agents/kit/crm-b2b.md") != "# B2B\n\n- My rule.\n" {
+		t.Errorf("an edited kit file was replaced:\n%s", out)
+	}
+
+	// A missing file shows in status, and upgrade puts it back.
+	if err := os.Remove(filepath.Join(p.dir, "agents", "kit", "crm.md")); err != nil {
+		t.Fatal(err)
+	}
+	if out := p.mustRun(fsKitV2, "v0.0.2", "status"); !regexp.MustCompile(`crm +v0\.0\.2 +.*missing`).MatchString(out) {
+		t.Errorf("status doesn't show the missing file:\n%s", out)
+	}
+	p.mustRun(fsKitV2, "v0.0.2", "upgrade", "crm")
+	if !p.exists("agents/kit/crm.md") {
+		t.Errorf("upgrade didn't restore the missing file")
+	}
+}
+
+func TestKitMustSayWhenToReadIt(t *testing.T) {
+	p := newProject(t)
+	bad := fstest.MapFS{
+		"base.md":  {Data: []byte("# Base\n")},
+		"kit/a.md": {Data: []byte("# A\n")},
+	}
+	code, out := p.run(bad, "v0.0.1", "init", "a")
+	if code != 1 || !strings.Contains(out, "when") || p.exists("AGENTS.md") {
+		t.Errorf("exit %d\n%s", code, out)
+	}
+}
+
+func TestKitBringsWhatItsKitsName(t *testing.T) {
+	p := newProject(t)
+	p.mustRun(fsKit, "v0.0.1", "init", "go")
+	p.mustRun(fsKit, "v0.0.1", "add", "bids")
+	if got := headings(p.read("AGENTS.md")); strings.Join(got, ",") != "base,go,crm,crm-b2b,bids" {
+		t.Errorf("blocks = %v, want base, go, crm, crm-b2b, bids", got)
+	}
+	if out := p.mustRun(fsKit, "v0.0.1", "add", "crm-b2b"); !strings.Contains(out, "crm: already installed") {
+		t.Errorf("an installed kit was added again:\n%s", out)
+	}
+}
+
+func TestKitWithABadPartsLine(t *testing.T) {
+	for name, files := range map[string]map[string]string{
+		"missing module": {"kit/a.md": "<!-- parts: cobol -->\n<!-- when: w -->\n# A\n"},
+		"not a kit":      {"kit/a.md": "<!-- parts: go -->\n<!-- when: w -->\n# A\n"},
+		"itself":         {"kit/a.md": "<!-- parts: a -->\n<!-- when: w -->\n# A\n"},
+		"a loop": {
+			"kit/a.md": "<!-- parts: b -->\n<!-- when: w -->\n# A\n",
+			"kit/b.md": "<!-- parts: c -->\n<!-- when: w -->\n# B\n",
+			"kit/c.md": "<!-- parts: a -->\n<!-- when: w -->\n# C\n",
+		},
+	} {
+		p := newProject(t)
+		bad := fstest.MapFS{
+			"base.md":    {Data: []byte("# Base\n")},
+			"lang/go.md": {Data: []byte("# Go\n")},
+		}
+		for path, text := range files {
+			bad[path] = &fstest.MapFile{Data: []byte(text)}
+		}
+		code, out := p.run(bad, "v0.0.1", "init", "a")
+		if code != 1 || !strings.Contains(out, "kit") || strings.Contains(out, "when") {
+			t.Errorf("%s: exit %d\n%s", name, code, out)
+		}
+		if p.exists("AGENTS.md") {
+			t.Errorf("%s: AGENTS.md was written", name)
+		}
+	}
+}
+
+func TestRealKitsLoad(t *testing.T) {
+	p := newProject(t)
+	var out bytes.Buffer
+	app := &App{Modules: agentbase.Files, Version: "v0.0.1", Dir: p.dir, Out: &out, Err: &out}
+	if code := app.Run([]string{"init", "crm-b2b", "crm-b2c"}); code != 0 {
+		t.Fatalf("exit %d\n%s", code, out.String())
+	}
+	if got := headings(p.read("AGENTS.md")); strings.Join(got, ",") != "base,crm,crm-b2b,crm-b2c" {
+		t.Errorf("blocks = %v", got)
+	}
+	for _, name := range []string{"crm", "crm-b2b", "crm-b2c"} {
+		if !p.exists("agents/kit/" + name + ".md") {
+			t.Errorf("agents/kit/%s.md wasn't written", name)
 		}
 	}
 }

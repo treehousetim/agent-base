@@ -12,6 +12,7 @@ Install them with the `base` command, which also keeps them up to date, or by ha
 | `lang/` | A language, with its framework where there is one: [Go](lang/go.md), [JavaScript with Vue](lang/javascript-vue.md), [PHP with Slim](lang/php-slim.md), [TypeScript](lang/typescript.md). |
 | `stack/` | A whole application, which brings its parts with it: [`spa-php`](stack/spa-php.md) is a Vue front end on a PHP Slim backend, and [`spa-go`](stack/spa-go.md) is the same on Go. Both use PostgreSQL. |
 | `area/` | A concern that cuts across the code: [bug hunting](area/bug-hunt.md), [deployment](area/deploy.md), [PostgreSQL](area/postgres.md), [security](area/security.md), [user interfaces](area/ui.md). |
+| `kit/` | Rules for one kind of business software, installed as a file of its own that `AGENTS.md` points to. A kit brings the kits it builds on: [`crm`](kit/crm.md), and on top of it [`crm-b2b`](kit/crm-b2b.md) for selling to businesses and [`crm-b2c`](kit/crm-b2c.md) for selling to consumers. |
 | [`start.md`](start.md) | A one-time directive for starting a new project. Not part of `AGENTS.md`. |
 | [`extras/`](extras/README.md) | Optional skills, subagents, hooks and tooling for particular stacks and agents. |
 
@@ -48,9 +49,9 @@ That adds the base instructions and the modules you named to the top of `AGENTS.
 | Command | What it does |
 | --- | --- |
 | `base init [module...]` | Adds the base instructions, plus any modules named. |
-| `base add <module...>` | Adds modules in a fixed order: base, then languages, stacks and areas. A stack brings its parts. |
-| `base remove <module...>` | Removes the modules named, and refuses one you edited unless you pass `--force`. Removing a stack leaves its parts. |
-| `base list` | Shows every module and each stack's parts. Installed modules have a check mark, and are bold in a terminal. |
+| `base add <module...>` | Adds modules in a fixed order: base, then languages, stacks, areas and kits. A stack or kit brings its parts. |
+| `base remove <module...>` | Removes the modules named, and refuses one you edited unless you pass `--force`. Removing a stack or kit leaves its parts. |
+| `base list` | Shows every module and each stack's or kit's parts. Installed modules have a check mark, and are bold in a terminal. |
 | `base list installed` | Shows only the installed modules. `base list -i` and any start of the word, such as `base list i`, do the same. |
 | `base status` | Shows installed modules, whether each is current, edited or has an update, and whether your agents will read the file. |
 | `base diff [module...]` | Compares installed modules with the ones in your version of `base`. |
@@ -75,6 +76,16 @@ The opening marker records the version the text came from and a hash of it. Noth
 - **Text outside the markers is yours.** `base` never changes it.
 - **A module you edited is kept.** `upgrade` and `remove` leave it alone and say so. `base diff` shows your changes, and `--force` overrides.
 - **Markers must stay on their own lines.** If one is deleted or damaged, `base` reports the line and changes nothing until you fix it.
+
+A kit is the exception to where the text goes. Its rules are written to `agents/kit/<name>.md`, and its block in `AGENTS.md` holds one line that tells the agent when to read that file:
+
+```markdown
+<!-- base:crm-b2b v0.1.0 1a2b3c4d5e6f -->
+- When working on companies, their contacts, or opportunities such as bids and quotes, read `agents/kit/crm.md`, then `agents/kit/crm-b2b.md` before changing anything.
+<!-- /base:crm-b2b -->
+```
+
+The agent loads the rules only for work they apply to. Commit the `agents/kit/` files with `AGENTS.md`. The hash covers the line and the file, so an edit to either is kept in the same way, and `base upgrade` puts back a kit file that was deleted. `base` won't overwrite a file already at that path that it didn't write.
 
 ### Update or uninstall
 
@@ -143,7 +154,7 @@ The old installer is still in the `v0.0.2` tag. The `install.sh` here now is a d
 
 ## Writing a module
 
-A module is one Markdown file of up to 30 lines, in `lang/`, `stack/` or `area/`. A language that is used through one framework gets a module for the pair, such as `lang/php-slim.md`, of up to 70 lines. A stack's first line names its parts: `<!-- parts: php-slim javascript-vue postgres -->`. The rules for what belongs in one are in [AGENTS.md](AGENTS.md).
+A module is one Markdown file of up to 30 lines, in `lang/`, `stack/`, `area/` or `kit/`. A language that is used through one framework gets a module for the pair, such as `lang/php-slim.md`, of up to 70 lines. A stack's first line names its parts: `<!-- parts: php-slim javascript-vue postgres -->`. A kit's first line does the same for the kits it builds on, and its next line says when to read it: `<!-- when: working on companies or bids -->`. The rules for what belongs in one are in [AGENTS.md](AGENTS.md).
 
 ## Versions
 
