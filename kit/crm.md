@@ -14,9 +14,9 @@
 - Owner: every person and deal has one owner. A change of owner writes a timeline row.
 - Phone and email: store phone numbers in E.164 and emails trimmed and lower-cased. Keep what the person typed in a second column.
 - Addresses: an address is its own record, linked to the person with a type and from and to dates. A move ends the old link and adds a new one; it never overwrites the address.
-- Duplicates: before creating a person, match on the normalised phone and email. Offer a match for merging; never merge without a person confirming.
+- Duplicates: before creating a person, match on the normalized phone and email. Offer a match for merging; never merge without a person confirming.
 - Merging: move the activities, deals and consent to the surviving record, and keep the merged record's ID resolving to it. An opt-out on either record survives the merge.
 - Consent: one row per person and channel (email, SMS, phone) with the state, when it changed and how. Every send checks it at send time, automated and bulk sends included.
 - Opt-outs: an unsubscribe link or a `STOP` reply takes effect without signing in, and is written before the reply is acknowledged.
-- Imports: run the same normalising and duplicate matching as a form submission, and report the rows created, matched and rejected.
+- Imports: run the same normalizing and duplicate matching as a form submission, and report the rows created, matched and rejected.
 - Deleting: people and deals are archived, so reports keep their rows. An erasure request blanks the personal fields and keeps the row.

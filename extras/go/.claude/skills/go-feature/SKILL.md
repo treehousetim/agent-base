@@ -20,7 +20,7 @@ Before any code, write down every way this feature can fail or be misused. Put t
 - **Input:** empty, nil, zero, negative, too long, malformed, wrong type, duplicates, Unicode.
 - **Boundaries:** first/last, off-by-one, limits, pagination edges, empty collections.
 - **Authorization:** unauthenticated, wrong user (another user's record ID), wrong role.
-- **Dependencies:** DB error, not found, timeout, context cancelled, partial failure mid-way, retry after partial success.
+- **Dependencies:** DB error, not found, timeout, context canceled, partial failure mid-way, retry after partial success.
 - **Concurrency:** two requests at once on the same record, if it can happen.
 - **State:** invalid transitions, already-done/idempotent repeats.
 

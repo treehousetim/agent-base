@@ -3,7 +3,7 @@
 # Accounts and transactions
 
 - Accounts: an account has a type (current, savings, cash, credit card, loan) and one currency, and every transaction in it is in that currency. Its opening balance is a dated transaction. A closed account is archived with its transactions.
-- Balances: a balance is the sum of the account's posted transactions, never a figure typed in or adjusted. Pending transactions are totalled beside it.
+- Balances: a balance is the sum of the account's posted transactions, never a figure typed in or adjusted. Pending transactions are totaled beside it.
 - Signs: a transaction has one signed amount, positive for money in and negative for money out, in every account type. A card or loan that is owed on has a negative balance.
 - Splits: every transaction has one or more split rows that add up to its amount exactly. A split row holds a category or a transfer link, and reports read the split rows, never the transaction.
 - Transfers: a move between two of the person's accounts is two transactions, one in each account, linked through a split row and deleted together. Each keeps its own date and amount, and a transfer row never counts as income or spending.
