@@ -1,4 +1,4 @@
-<!-- parts: crm -->
+<!-- require: kit/crm -->
 <!-- when: working on companies, their contacts, or opportunities such as bids and quotes -->
 # CRM for selling to businesses
 

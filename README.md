@@ -12,7 +12,7 @@ Install them with the `base` command, which also keeps them up to date, or by ha
 | `lang/` | A language, with its framework where there is one: [Go](lang/go.md), [JavaScript with Vue](lang/javascript-vue.md), [PHP with Slim](lang/php-slim.md), [TypeScript](lang/typescript.md). |
 | `stack/` | A whole application, which brings its parts with it: [`spa-php`](stack/spa-php.md) is a Vue front end on a PHP Slim backend, and [`spa-go`](stack/spa-go.md) is the same on Go. Both use PostgreSQL. |
 | `area/` | A concern that cuts across the code: [bug hunting](area/bug-hunt.md), [deployment](area/deploy.md), [PostgreSQL](area/postgres.md), [security](area/security.md), [user interfaces](area/ui.md). |
-| `kit/` | Rules for one kind of business software, installed as a file of its own that `AGENTS.md` points to. A kit brings the kits it builds on: [`crm`](kit/crm.md), and on top of it [`crm-b2b`](kit/crm-b2b.md) for selling to businesses and [`crm-b2c`](kit/crm-b2c.md) for selling to consumers. The others stand alone: [`invoicing`](kit/invoicing.md), [`ledger`](kit/ledger.md), [`subscriptions`](kit/subscriptions.md), [`budget`](kit/budget.md), [`shop`](kit/shop.md), [`inventory`](kit/inventory.md), [`booking`](kit/booking.md), [`jobs`](kit/jobs.md) for field service, [`projects`](kit/projects.md), [`staff`](kit/staff.md), [`helpdesk`](kit/helpdesk.md) and [`mailing`](kit/mailing.md). |
+| `kit/` | Rules for one kind of business software, installed as a file of its own that `AGENTS.md` points to. A kit brings the kits it builds on: [`crm`](kit/crm.md), and on top of it [`crm-b2b`](kit/crm-b2b.md) for selling to businesses and [`crm-b2c`](kit/crm-b2c.md) for selling to consumers. [`money`](kit/money.md) holds how amounts are stored, and these build on it: [`invoicing`](kit/invoicing.md), [`ledger`](kit/ledger.md), [`subscriptions`](kit/subscriptions.md), [`shop`](kit/shop.md), and [`transactions`](kit/transactions.md) for accounts, with [`bank-import`](kit/bank-import.md) and [`budget`](kit/budget.md) on top of that. The others stand alone: [`inventory`](kit/inventory.md), [`booking`](kit/booking.md), [`jobs`](kit/jobs.md) for field service, [`projects`](kit/projects.md), [`staff`](kit/staff.md), [`helpdesk`](kit/helpdesk.md) and [`mailing`](kit/mailing.md). |
 | [`start.md`](start.md) | A one-time directive for starting a new project. Not part of `AGENTS.md`. |
 | [`extras/`](extras/README.md) | Optional skills, subagents, hooks and tooling for particular stacks and agents. |
 
@@ -49,9 +49,9 @@ That adds the base instructions and the modules you named to the top of `AGENTS.
 | Command | What it does |
 | --- | --- |
 | `base init [module...]` | Adds the base instructions, plus any modules named. |
-| `base add <module...>` | Adds modules in a fixed order: base, then languages, stacks, areas and kits. A stack or kit brings its parts. |
-| `base remove <module...>` | Removes the modules named, and refuses one you edited unless you pass `--force`. Removing a stack or kit leaves its parts. |
-| `base list` | Shows every module and each stack's or kit's parts. Installed modules have a check mark, and are bold in a terminal. |
+| `base add <module...>` | Adds modules in a fixed order: base, then languages, stacks, areas and kits. A stack brings its parts, and a kit the kits it requires. |
+| `base remove <module...>` | Removes the modules named, and refuses one you edited unless you pass `--force`. Removing a stack leaves its parts, and removing a kit leaves the kits it requires. |
+| `base list` | Shows every module, each stack's parts and the kits each kit requires. Installed modules have a check mark, and are bold in a terminal. |
 | `base list installed` | Shows only the installed modules. `base list -i` and any start of the word, such as `base list i`, do the same. |
 | `base status` | Shows installed modules, whether each is current, edited or has an update, and whether your agents will read the file. |
 | `base diff [module...]` | Compares installed modules with the ones in your version of `base`. |
@@ -154,7 +154,7 @@ The old installer is still in the `v0.0.2` tag. The `install.sh` here now is a d
 
 ## Writing a module
 
-A module is one Markdown file of up to 30 lines, in `lang/`, `stack/`, `area/` or `kit/`. A language that is used through one framework gets a module for the pair, such as `lang/php-slim.md`, of up to 70 lines. A stack's first line names its parts: `<!-- parts: php-slim javascript-vue postgres -->`. A kit's first line does the same for the kits it builds on, and its next line says when to read it: `<!-- when: working on companies or bids -->`. The rules for what belongs in one are in [AGENTS.md](AGENTS.md).
+A module is one Markdown file of up to 30 lines, in `lang/`, `stack/`, `area/` or `kit/`. A language that is used through one framework gets a module for the pair, such as `lang/php-slim.md`, of up to 70 lines. A stack's first line names its parts: `<!-- parts: php-slim javascript-vue postgres -->`. A kit's first line names the kits it requires, by path: `<!-- require: kit/money -->`. Its next line says when to read it: `<!-- when: working on companies or bids -->`. The rules for what belongs in one are in [AGENTS.md](AGENTS.md).
 
 ## Versions
 

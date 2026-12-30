@@ -30,11 +30,14 @@ package cli
 //    -i on another command, is an error.
 //  - stacks: a stack must bring its parts; a part already installed is
 //    left alone; the parts line must not be installed; a stack that names
-//    a missing part or another stack is an error.
+//    a missing part or another stack, or that has a require line, is
+//    an error.
 //  - kits: a kit must bring the kits it names, and theirs; a kit must
 //    sit after every kit it names, whatever the file names sort as; a kit
 //    that names a missing module, a module that isn't a kit, itself, or
-//    a kit that leads back to it is an error.
+//    a kit that leads back to it is an error; a kit names them by
+//    path in a require line, as kit/crm; a name with no folder, or a
+//    parts line in a kit, is an error.
 //  - kit files: a kit's rules must go into a file of their own and only
 //    a pointer line into AGENTS.md; a file base didn't write must never
 //    be overwritten or deleted; an edited or missing kit file must show
@@ -545,13 +548,13 @@ func TestStackLeavesAnInstalledPartAlone(t *testing.T) {
 }
 
 func TestStackWithABadPartsLine(t *testing.T) {
-	for name, parts := range map[string]string{"missing part": "go cobol", "another stack": "go other"} {
+	for name, parts := range map[string]string{"missing part": "parts: go cobol", "another stack": "parts: go other", "a require line": "require: lang/go"} {
 		p := newProject(t)
 		bad := fstest.MapFS{
 			"base.md":        {Data: []byte("# Base\n")},
 			"lang/go.md":     {Data: []byte("# Go\n")},
 			"stack/other.md": {Data: []byte("<!-- parts: go -->\n# Other\n")},
-			"stack/spa.md":   {Data: []byte("<!-- parts: " + parts + " -->\n# SPA\n")},
+			"stack/spa.md":   {Data: []byte("<!-- " + parts + " -->\n# SPA\n")},
 		}
 		code, out := p.run(bad, "v0.0.1", "init", "spa")
 		if code != 1 || !strings.Contains(out, "spa") {
@@ -567,8 +570,8 @@ var fsKit = fstest.MapFS{
 	"base.md":        {Data: []byte("# Base\n\n- Be careful.\n")},
 	"lang/go.md":     {Data: []byte("# Go\n\n- Use gofmt.\n")},
 	"kit/crm.md":     {Data: []byte("<!-- when: working on people -->\n# CRM\n\n- One record per person.\n")},
-	"kit/crm-b2b.md": {Data: []byte("<!-- parts: crm -->\n<!-- when: working on companies -->\n# B2B\n\n- The company carries the stage.\n")},
-	"kit/bids.md":    {Data: []byte("<!-- parts: crm-b2b -->\n<!-- when: working on bids -->\n# Bids\n\n- A bid has a job site.\n")},
+	"kit/crm-b2b.md": {Data: []byte("<!-- require: kit/crm -->\n<!-- when: working on companies -->\n# B2B\n\n- The company carries the stage.\n")},
+	"kit/bids.md":    {Data: []byte("<!-- require: kit/crm-b2b -->\n<!-- when: working on bids -->\n# Bids\n\n- A bid has a job site.\n")},
 }
 
 // fsKitV2 changes the rules of crm.
@@ -602,7 +605,7 @@ func TestKitRulesGoInTheirOwnFile(t *testing.T) {
 	p := newProject(t)
 	p.mustRun(fsKit, "v0.0.1", "init", "crm-b2b")
 	agents := p.read("AGENTS.md")
-	for _, absent := range []string{"One record per person", "The company carries the stage", "parts:", "when:"} {
+	for _, absent := range []string{"One record per person", "The company carries the stage", "require:", "when:"} {
 		if strings.Contains(agents, absent) {
 			t.Errorf("AGENTS.md holds %q:\n%s", absent, agents)
 		}
@@ -745,15 +748,17 @@ func TestKitBringsWhatItsKitsName(t *testing.T) {
 	}
 }
 
-func TestKitWithABadPartsLine(t *testing.T) {
+func TestKitWithABadRequireLine(t *testing.T) {
 	for name, files := range map[string]map[string]string{
-		"missing module": {"kit/a.md": "<!-- parts: cobol -->\n<!-- when: w -->\n# A\n"},
-		"not a kit":      {"kit/a.md": "<!-- parts: go -->\n<!-- when: w -->\n# A\n"},
-		"itself":         {"kit/a.md": "<!-- parts: a -->\n<!-- when: w -->\n# A\n"},
+		"missing module": {"kit/a.md": "<!-- require: kit/cobol -->\n<!-- when: w -->\n# A\n"},
+		"not a kit":      {"kit/a.md": "<!-- require: lang/go -->\n<!-- when: w -->\n# A\n"},
+		"itself":         {"kit/a.md": "<!-- require: kit/a -->\n<!-- when: w -->\n# A\n"},
+		"a parts line":   {"kit/a.md": "<!-- parts: b -->\n<!-- when: w -->\n# A\n", "kit/b.md": "<!-- when: w -->\n# B\n"},
+		"no folder":      {"kit/a.md": "<!-- require: b -->\n<!-- when: w -->\n# A\n", "kit/b.md": "<!-- when: w -->\n# B\n"},
 		"a loop": {
-			"kit/a.md": "<!-- parts: b -->\n<!-- when: w -->\n# A\n",
-			"kit/b.md": "<!-- parts: c -->\n<!-- when: w -->\n# B\n",
-			"kit/c.md": "<!-- parts: a -->\n<!-- when: w -->\n# C\n",
+			"kit/a.md": "<!-- require: kit/b -->\n<!-- when: w -->\n# A\n",
+			"kit/b.md": "<!-- require: kit/c -->\n<!-- when: w -->\n# B\n",
+			"kit/c.md": "<!-- require: kit/a -->\n<!-- when: w -->\n# C\n",
 		},
 	} {
 		p := newProject(t)

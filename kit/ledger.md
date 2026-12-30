@@ -1,3 +1,4 @@
+<!-- require: kit/money -->
 <!-- when: working on the chart of accounts, journal entries, posting, reversals, the lock date, account balances, the trial balance, or the profit and loss and balance sheet reports -->
 # General ledger
 

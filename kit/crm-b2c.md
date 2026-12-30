@@ -1,4 +1,4 @@
-<!-- parts: crm -->
+<!-- require: kit/crm -->
 <!-- when: working on customers, their purchases, referrals, or automated texts, calls and reminders -->
 # CRM for selling to consumers
 

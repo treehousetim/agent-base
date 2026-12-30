@@ -12,7 +12,7 @@
 - State the rule for a new project. For a choice that depends on an existing project, have the agent raise it with the person and leave the decision to them. Don't give advice on how to decide.
 - Modules in `lang/` and `area/` stand alone: none requires another.
 - A module in `stack/` is a whole application. Its first line names the modules it brings, as `<!-- parts: a b c -->`, and `base` leaves that line out of the installed text. The rest holds only what no part can say alone: how the parts fit together. A stack can't name another stack.
-- A module in `kit/` holds the rules for one kind of business software, such as a CRM. It names no language or framework. A kit that builds on other kits names them in the same first line, as `<!-- parts: crm -->`, and doesn't repeat their rules. A kit can name only kits.
+- A module in `kit/` holds the rules for one kind of business software, such as a CRM. It names no language or framework. A kit that builds on other kits names each by its path in its first line, as `<!-- require: kit/crm -->`, and doesn't repeat their rules. `base` installs them with it. A kit can require only kits.
 - A kit is installed as a file of its own, `agents/kit/<name>.md`, and `AGENTS.md` gets one line that points to it. The kit's next line says when an agent must read it, as `<!-- when: working on companies or bids -->`. Name the records and screens the rules cover: an agent that can't match the line to its task never opens the file.
 - Don't assume anything in `extras/` is installed.
 - Write concrete rules. Name the function, flag or command.

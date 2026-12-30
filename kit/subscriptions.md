@@ -1,3 +1,4 @@
+<!-- require: kit/money -->
 <!-- when: working on plans, prices, subscriptions, trials, renewals, failed payments, plan or seat changes, coupons, usage charges, refunds, disputes, cancellation, payment-provider webhooks, or MRR and churn reports -->
 # Subscriptions and recurring billing
 
