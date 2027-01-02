@@ -1,16 +1,18 @@
 # Agent instructions (agent-base)
 
-`base.md`, `start.md` and the files in `lang/`, `stack/`, `area/` and `kit/` are the product: text that goes into other projects. They don't apply to work on this repository.
+`base.md`, `start.md` and the files in `lang/`, `stack/`, `area/`, `skills/` and `kit/` are the product: text that goes into other projects. They don't apply to work on this repository.
 
 ## Writing modules
 
 - `base.md` names no language or framework. Keep it under about 60 lines.
-- A module is one file of up to 30 lines. A module for a language with its framework, such as `lang/php-slim.md`, names every package and may run to 70 lines.
+- A module is one file of up to 30 lines, except in `skills/`. A module for a language with its framework, such as `lang/php-slim.md`, names every package and may run to 70 lines.
 - A rule earns its line only if it changes what an agent does. Leave out advice a capable agent follows anyway.
 - No sentence saying what a module is or who it's for, and no heading that only groups. A module keeps its title, which says what its rules apply to; `base.md` has none.
 - A module doesn't repeat `base.md`. A language module says how to follow the base rules with that language's tools.
 - State the rule for a new project. For a choice that depends on an existing project, have the agent raise it with the person and leave the decision to them. Don't give advice on how to decide.
-- Modules in `lang/` and `area/` stand alone: none requires another.
+- Modules in `lang/`, `area/` and `skills/` stand alone: none requires another.
+- A module in `skills/` holds a way of working, such as running a task with subagents. It is a folder, `skills/<name>/`, with the rules in `SKILL.md` and any scripts beside it. `SKILL.md` may be longer than 30 lines. Its first line says when an agent must read it, in the same form as a kit's.
+- A skill's folder is installed whole as `agents/skills/<name>/`, and `AGENTS.md` gets one line that points to it. Its files must be text, and they aren't installed as executable: have the agent run a script through its interpreter, as `python3 agents/skills/<name>/<script>.py`.
 - A module in `stack/` is a whole application. Its first line names the modules it brings, each by its path, as `<!-- require: lang/go area/postgres -->`, and `base` leaves that line out of the installed text. The rest holds only what none of those modules can say alone: how they fit together. A stack can't require another stack.
 - A module in `kit/` holds the rules for one kind of business software, such as a CRM. It names no language or framework. A kit that builds on other kits names them in the same first line, as `<!-- require: kit/crm -->`, and doesn't repeat their rules. A kit can require only kits.
 - A kit is installed as a file of its own, `agents/kit/<name>.md`, and `AGENTS.md` gets one line that points to it. The kit's next line says when an agent must read it, as `<!-- when: working on companies or bids -->`. Name the records and screens the rules cover: an agent that can't match the line to its task never opens the file.
@@ -26,7 +28,7 @@ The Go code in `cmd/base` and `internal/cli` installs the modules into a project
 - Write the test first. `internal/cli/cli_test.go` opens with the list of ways the command can fail; add to it before adding a case.
 - The end-to-end test compares against golden files in `internal/cli/testdata/e2e/`. Refresh them with `make e2e-update` and read the diff before committing.
 - The command never changes text outside its markers, and never writes to an `AGENTS.md` whose markers it can't follow. Keep a test for both when changing how the file is written.
-- The only other files it writes are a new `CLAUDE.md` and the kit files in `agents/kit/`. It never overwrites or deletes a kit file it didn't write or that the person edited, unless `--force` is passed.
+- The only other files it writes are a new `CLAUDE.md` the kit files in `agents/kit/` and the skill files in `agents/skills/`. It never overwrites or deletes a kit or skill file it didn't write or that the person edited, unless `--force` is passed.
 - `base self-update` is the only command that uses the network. `TestOnlySelfUpdateUsesTheNetwork` holds the others to that: add a new command to its list.
 - `install.sh` and `install.ps1` download a release binary. Each release carries its own copy of both, and people run the latest release's. CI runs the copies in the repository on macOS, Linux and Windows. Keep the two in step.
 - The modules are embedded by `embed.go`. A new module folder must be added to its pattern, and to `groups` in `internal/cli/cli.go`.
