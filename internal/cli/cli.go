@@ -26,6 +26,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // Version is set at build time with -ldflags. See BuildVersion.
@@ -95,33 +96,75 @@ type module struct {
 	Parts []string // the modules a stack or a kit requires, by name
 
 	partFolders []string // the folder each of Parts was named under
-	When        string   // for a kit: the work its rules apply to
-	// Pointer is, for a kit, the line installed in AGENTS.md. It names the
-	// kit's file and, before it, the files of the kits it builds on.
+	When        string   // for a kit or a skill: the work it applies to
+	Extra       []file   // for a skill: the files that come with its SKILL.md
+	// Pointer is, for a kit or a skill, the line installed in AGENTS.md. A
+	// kit's names its file and, before it, the files of the kits it builds
+	// on. A skill's names every file base installs for it.
 	Pointer string
 }
 
-// file is where a kit's rules are installed, relative to the project.
+// file is one file installed outside AGENTS.md. Path is relative to the
+// project, with forward slashes. Text has no trailing newline.
+type file struct {
+	Path, Text string
+}
+
+// file is where a kit's or a skill's rules are installed, relative to the
+// project.
 func (m module) file() string {
-	if m.Group != "kit" {
-		return ""
+	switch m.Group {
+	case "kit":
+		return kitDir + "/" + m.Name + ".md"
+	case "skills":
+		return skillDir + "/" + m.Name + "/" + skillFile
 	}
-	return kitDir + "/" + m.Name + ".md"
+	return ""
+}
+
+// files are what base installs for a module outside AGENTS.md.
+func (m module) files() []file {
+	if m.file() == "" {
+		return nil
+	}
+	return append([]file{{m.file(), m.Text}}, m.Extra...)
 }
 
 // wanted is the text base installs for a module: its rules, and for a kit
-// its pointer line as well.
+// or a skill its pointer line and its other files as well.
 func (m module) wanted() string {
-	if m.Group == "kit" {
-		return m.Pointer + "\n\n" + m.Text
+	if m.file() == "" {
+		return m.Text
 	}
-	return m.Text
+	return m.join(m.Pointer, m.files())
 }
 
-// kitDir is the project folder that kits are installed into.
-const kitDir = "agents/kit"
+// join puts a block's body and the module's files into one text, to be
+// hashed and compared. Every file but the rules is headed by its path.
+func (m module) join(body string, files []file) string {
+	for _, f := range files {
+		body += "\n\n"
+		if f.Path != m.file() {
+			body += "--- " + f.Path + " ---\n"
+		}
+		body += f.Text
+	}
+	return body
+}
 
-// whenRe matches the line of a kit file that says when to read it:
+// The project folders that kits and skills are installed into, and the
+// file in a skill's folder that holds its rules.
+const (
+	kitDir    = "agents/kit"
+	skillDir  = "agents/skills"
+	skillFile = "SKILL.md"
+)
+
+// skillPathRe is what the path of a file in a skill's folder may look like.
+// A skill's pointer names its files between backticks.
+var skillPathRe = regexp.MustCompile(`^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$`)
+
+// whenRe matches the line of a kit or skill file that says when to read it:
 //
 //	<!-- when: working on contacts, leads or deals -->
 //
@@ -274,14 +317,19 @@ func (a *App) loadModules() ([]module, error) {
 			}
 			m.Text = normalize(rest)
 		}
-		if group == "kit" {
+		if group == "kit" || group == "skills" {
 			first, rest, _ := strings.Cut(m.Text, "\n")
 			found := whenRe.FindStringSubmatch(strings.TrimRight(first, " \t"))
 			if found == nil {
-				return fmt.Errorf("kit %q doesn't say when to read it. Its first line, or the one after its require line, must be <!-- when: ... -->", name)
+				return fmt.Errorf("%s %q doesn't say when to read it. Its first line, or the one after its require line, must be <!-- when: ... -->", strings.TrimSuffix(group, "s"), name)
 			}
 			m.When = found[1]
 			m.Text = normalize(rest)
+		}
+		if group == "skills" {
+			if m.Extra, err = a.skillExtra(name); err != nil {
+				return err
+			}
 		}
 		mods = append(mods, m)
 		return nil
@@ -298,6 +346,15 @@ func (a *App) loadModules() ([]module, error) {
 			return nil, err
 		}
 		for _, e := range entries {
+			if group == "skills" {
+				if !e.IsDir() {
+					return nil, fmt.Errorf("skills/%s isn't in a folder. A skill is skills/<name>/%s", e.Name(), skillFile)
+				}
+				if err := load(e.Name(), group, group+"/"+e.Name()+"/"+skillFile); err != nil {
+					return nil, err
+				}
+				continue
+			}
 			if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") {
 				continue
 			}
@@ -319,6 +376,9 @@ func (a *App) loadModules() ([]module, error) {
 		return nil, err
 	}
 	for i, m := range mods {
+		if m.Group == "skills" {
+			mods[i].Pointer = skillPointer(m)
+		}
 		if m.Group != "kit" {
 			continue
 		}
@@ -332,6 +392,46 @@ func (a *App) loadModules() ([]module, error) {
 		mods[i].Pointer = fmt.Sprintf("- When %s, read %s before changing anything.", m.When, strings.Join(files, ", then "))
 	}
 	return mods, nil
+}
+
+// skillExtra reads the files that come with a skill's SKILL.md, in the
+// order of their paths.
+func (a *App) skillExtra(name string) ([]file, error) {
+	var out []file
+	root := "skills/" + name
+	err := fs.WalkDir(a.Modules, root, func(path string, e fs.DirEntry, err error) error {
+		if err != nil || e.IsDir() || path == root+"/"+skillFile {
+			return err
+		}
+		rel := strings.TrimPrefix(path, root+"/")
+		if !skillPathRe.MatchString(rel) {
+			return fmt.Errorf("%s: the path of a skill's file can hold only letters, digits, dots, hyphens and underscores, and no part of it can start with a dot", path)
+		}
+		b, err := fs.ReadFile(a.Modules, path)
+		if err != nil {
+			return err
+		}
+		if !utf8.Valid(b) {
+			return fmt.Errorf("%s isn't a text file. base installs only text", path)
+		}
+		out = append(out, file{skillDir + "/" + name + "/" + rel, normalize(string(b))})
+		return nil
+	})
+	return out, err
+}
+
+// skillPointer is a skill's line in AGENTS.md. It names every file, so a
+// later version of base can tell which ones this one installed.
+func skillPointer(m module) string {
+	line := fmt.Sprintf("- When %s, read `%s` before you start.", m.When, m.file())
+	if len(m.Extra) == 0 {
+		return line
+	}
+	var paths []string
+	for _, f := range m.Extra {
+		paths = append(paths, "`"+f.Path+"`")
+	}
+	return line + " It comes with " + strings.Join(paths, ", ") + "."
 }
 
 // kitsAfterTheirParts moves each kit behind the kits it names, so a kit is
@@ -492,11 +592,12 @@ func (d *doc) body(b block) string {
 	return strings.Join(d.lines[b.Open+1:b.Close], "\n")
 }
 
-// blockLines is a module's block in AGENTS.md: its rules, or for a kit the
-// line that points to them. The hash covers everything base installs for it.
+// blockLines is a module's block in AGENTS.md: its rules, or for a kit or a
+// skill the line that points to them. The hash covers everything base
+// installs for it.
 func blockLines(m module, version string) []string {
 	body := m.Text
-	if m.Group == "kit" {
+	if m.file() != "" {
 		body = m.Pointer
 	}
 	lines := []string{fmt.Sprintf("<!-- base:%s %s %s -->", m.Name, version, hashOf(m.wanted()))}
@@ -627,47 +728,109 @@ func (a *App) save(d *doc, original string) error {
 	return os.Rename(tmp.Name(), a.path(agentsFile))
 }
 
-// kitFile reads a kit's installed file. A missing file reads as "".
-func (a *App) kitFile(m module) (text string, exists bool, err error) {
-	content, exists, err := a.readFile(filepath.FromSlash(m.file()))
+// moduleFile reads a file base installs outside AGENTS.md. A missing file
+// reads as "".
+func (a *App) moduleFile(path string) (text string, exists bool, err error) {
+	content, exists, err := a.readFile(filepath.FromSlash(path))
 	return normalize(content), exists, err
 }
 
+// installedPaths are the files a block's module has in the project. A skill
+// may have had other files in the version that installed it, so they are
+// read from its pointer. One that names none was edited, and the files of
+// this version stand in.
+func installedPaths(body string, m module) []string {
+	var paths []string
+	if m.Group == "skills" {
+		folder := skillDir + "/" + m.Name + "/"
+		for i, part := range strings.Split(body, "`") {
+			rel, ok := strings.CutPrefix(part, folder)
+			if i%2 == 1 && ok && skillPathRe.MatchString(rel) && !slices.Contains(paths, part) {
+				paths = append(paths, part)
+			}
+		}
+	}
+	if len(paths) == 0 {
+		for _, f := range m.files() {
+			paths = append(paths, f.Path)
+		}
+	}
+	return paths
+}
+
 // installed is what the project holds for a module: the block's body, and
-// for a kit its file as well. It is compared with module.wanted.
-func (a *App) installed(d *doc, b block, m module) (text string, fileMissing bool, err error) {
-	if m.Group != "kit" {
-		return d.body(b), false, nil
+// for a kit or a skill its files as well. text is compared with
+// module.wanted, and missing names the files that are gone.
+func (a *App) installed(d *doc, b block, m module) (text string, files []file, missing []string, err error) {
+	body := d.body(b)
+	for _, path := range installedPaths(body, m) {
+		content, exists, err := a.moduleFile(path)
+		if err != nil {
+			return "", nil, nil, err
+		}
+		if !exists {
+			missing = append(missing, path)
+			continue
+		}
+		files = append(files, file{path, content})
 	}
-	file, exists, err := a.kitFile(m)
-	if err != nil {
-		return "", false, err
-	}
-	return d.body(b) + "\n\n" + file, !exists, nil
+	return m.join(body, files), files, missing, nil
 }
 
 // edited reports whether the person changed what base installed for a
-// module. A kit file that is gone was not edited: fileMissing says so.
-func (a *App) edited(d *doc, b block, m module) (edited, fileMissing bool, err error) {
-	text, fileMissing, err := a.installed(d, b, m)
-	if err != nil || fileMissing {
-		return hashOf(d.body(b)) != hashOf(m.Pointer) && m.Name != "", fileMissing, err
+// module. A file that is gone was not edited: missing names it. The hash
+// can't be checked without that file, so the ones still there count as
+// edited unless they are what this version installs.
+func (a *App) edited(d *doc, b block, m module) (edited bool, missing []string, err error) {
+	text, files, missing, err := a.installed(d, b, m)
+	if err != nil {
+		return false, nil, err
 	}
-	return hashOf(text) != b.Hash, false, nil
+	if len(missing) == 0 {
+		return hashOf(text) != b.Hash, nil, nil
+	}
+	if d.body(b) != m.Pointer {
+		return true, missing, nil
+	}
+	for _, f := range files {
+		if !slices.Contains(m.files(), f) {
+			return true, missing, nil
+		}
+	}
+	return false, missing, nil
 }
 
-// writeKitFile puts a kit's rules in its file, through a temporary file.
-func (a *App) writeKitFile(m module) error {
-	path := a.path(filepath.FromSlash(m.file()))
+// notOurs returns the first file base would write for a module that is
+// already there with other text, leaving out the paths in ours. It belongs
+// to the person.
+func (a *App) notOurs(m module, ours []string) (string, error) {
+	for _, f := range m.files() {
+		if slices.Contains(ours, f.Path) {
+			continue
+		}
+		text, exists, err := a.moduleFile(f.Path)
+		if err != nil {
+			return "", err
+		}
+		if exists && text != f.Text {
+			return f.Path, nil
+		}
+	}
+	return "", nil
+}
+
+// writeModuleFile writes one file, through a temporary file.
+func (a *App) writeModuleFile(f file) error {
+	path := a.path(filepath.FromSlash(f.Path))
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(path), "."+m.Name+".md.*")
+	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*")
 	if err != nil {
 		return err
 	}
 	defer os.Remove(tmp.Name())
-	if _, err := tmp.WriteString(m.Text + "\n"); err != nil {
+	if _, err := tmp.WriteString(f.Text + "\n"); err != nil {
 		tmp.Close()
 		return err
 	}
@@ -680,9 +843,9 @@ func (a *App) writeKitFile(m module) error {
 	return os.Rename(tmp.Name(), path)
 }
 
-// removeKitFile deletes a kit's file, then its folders if that emptied them.
-func (a *App) removeKitFile(m module) error {
-	path := a.path(filepath.FromSlash(m.file()))
+// removeModuleFile deletes a file, then its folders if that emptied them.
+func (a *App) removeModuleFile(name string) error {
+	path := a.path(filepath.FromSlash(name))
 	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
@@ -711,21 +874,19 @@ func (a *App) add(wanted []string, isInit bool) error {
 		return err
 	}
 	wanted = withParts(mods, wanted)
-	// A kit's file that is already there, and isn't what base would write,
-	// belongs to the person.
 	for _, name := range wanted {
 		m, _ := find(mods, name)
-		if _, ok := d.block(name); ok || m.Group != "kit" {
+		if _, ok := d.block(name); ok {
 			continue
 		}
-		if text, exists, err := a.kitFile(m); err != nil {
+		if path, err := a.notOurs(m, nil); err != nil {
 			return err
-		} else if exists && text != m.Text {
-			return fmt.Errorf("%s is already there and base didn't write it, so nothing was changed. Move it, then run the command again", m.file())
+		} else if path != "" {
+			return fmt.Errorf("%s is already there and base didn't write it, so nothing was changed. Move it, then run the command again", path)
 		}
 	}
 	done := map[string]bool{}
-	var kits []module
+	var files []file
 	for _, name := range wanted {
 		if done[name] {
 			continue
@@ -737,14 +898,12 @@ func (a *App) add(wanted []string, isInit bool) error {
 		}
 		m, _ := find(mods, name)
 		d = d.insert(m, a.Version, mods)
-		if m.Group == "kit" {
-			kits = append(kits, m)
-		}
+		files = append(files, m.files()...)
 		fmt.Fprintf(a.Out, "%s: added %s\n", name, a.Version)
 	}
 	// The files go first, so a pointer never names a file that isn't there.
-	for _, m := range kits {
-		if err := a.writeKitFile(m); err != nil {
+	for _, f := range files {
+		if err := a.writeModuleFile(f); err != nil {
 			return err
 		}
 	}
@@ -813,13 +972,12 @@ func (a *App) remove(wanted []string, force bool) error {
 			return fmt.Errorf("%s has your edits, so nothing was changed. To see them: base diff %s. To remove it anyway: base remove --force %s", name, name, name)
 		}
 	}
-	var kits []module
+	var paths []string
 	for _, name := range wanted {
 		if b, ok := d.block(name); ok {
+			m, _ := find(mods, name)
+			paths = append(paths, installedPaths(d.body(b), m)...)
 			d = d.delete(b)
-			if m, _ := find(mods, name); m.Group == "kit" {
-				kits = append(kits, m)
-			}
 			fmt.Fprintf(a.Out, "%s: removed\n", name)
 		}
 	}
@@ -827,8 +985,8 @@ func (a *App) remove(wanted []string, force bool) error {
 	if err := a.save(d, original); err != nil {
 		return err
 	}
-	for _, m := range kits {
-		if err := a.removeKitFile(m); err != nil {
+	for _, path := range paths {
+		if err := a.removeModuleFile(path); err != nil {
 			return err
 		}
 	}
@@ -879,7 +1037,7 @@ func (a *App) state(d *doc, b block, mods []module) (string, error) {
 	if m.Name == "" {
 		return "not in this version of base", nil
 	}
-	edited, fileMissing, err := a.edited(d, b, m)
+	edited, missing, err := a.edited(d, b, m)
 	if err != nil {
 		return "", err
 	}
@@ -896,8 +1054,12 @@ func (a *App) state(d *doc, b block, mods []module) (string, error) {
 	default:
 		state = "update available"
 	}
-	if fileMissing {
-		state = fmt.Sprintf("%s is missing. To put it back: base upgrade %s", m.file(), m.Name)
+	if len(missing) > 0 {
+		force := ""
+		if edited {
+			force = "--force "
+		}
+		state = fmt.Sprintf("%s is missing. To put it back: base upgrade %s%s", strings.Join(missing, ", "), force, m.Name)
 	}
 	return state, nil
 }
@@ -984,11 +1146,17 @@ func (a *App) upgrade(wanted []string, force bool) error {
 		return err
 	}
 	quiet := true
-	var kits []module
+	var files []file
+	var dropped []string
 	for _, name := range wanted {
 		b, _ := d.block(name)
 		m, _ := find(mods, name)
-		edited, fileMissing, err := a.edited(d, b, m)
+		edited, missing, err := a.edited(d, b, m)
+		if err != nil {
+			return err
+		}
+		had := installedPaths(d.body(b), m)
+		inTheWay, err := a.notOurs(m, had)
 		if err != nil {
 			return err
 		}
@@ -999,15 +1167,20 @@ func (a *App) upgrade(wanted []string, force bool) error {
 			fmt.Fprintf(a.Out, "%s: kept. It was installed by a newer base (%s). Update base\n", name, b.Version)
 		case edited && !force:
 			fmt.Fprintf(a.Out, "%s: kept. You edited it. To see the difference: base diff %s\n", name, name)
-		case !edited && !fileMissing && hashOf(m.wanted()) == b.Hash:
+		case !edited && len(missing) == 0 && hashOf(m.wanted()) == b.Hash:
 			continue
+		case inTheWay != "" && !force:
+			fmt.Fprintf(a.Out, "%s: kept. %s is already there and base didn't write it. Move it, then run the command again\n", name, inTheWay)
 		default:
 			d = d.replace(b, m, a.Version)
-			if m.Group == "kit" {
-				kits = append(kits, m)
+			files = append(files, m.files()...)
+			for _, path := range had {
+				if !slices.ContainsFunc(m.files(), func(f file) bool { return f.Path == path }) {
+					dropped = append(dropped, path)
+				}
 			}
-			if fileMissing && hashOf(m.wanted()) == b.Hash {
-				fmt.Fprintf(a.Out, "%s: put %s back\n", name, m.file())
+			if len(missing) > 0 && hashOf(m.wanted()) == b.Hash {
+				fmt.Fprintf(a.Out, "%s: put %s back\n", name, strings.Join(missing, ", "))
 			} else {
 				fmt.Fprintf(a.Out, "%s: %s -> %s\n", name, b.Version, a.Version)
 			}
@@ -1017,12 +1190,21 @@ func (a *App) upgrade(wanted []string, force bool) error {
 	if quiet {
 		fmt.Fprintln(a.Out, "Already up to date.")
 	}
-	for _, m := range kits {
-		if err := a.writeKitFile(m); err != nil {
+	for _, f := range files {
+		if err := a.writeModuleFile(f); err != nil {
 			return err
 		}
 	}
-	return a.save(d, original)
+	if err := a.save(d, original); err != nil {
+		return err
+	}
+	// Files this version no longer has go last, once no pointer names them.
+	for _, path := range dropped {
+		if err := a.removeModuleFile(path); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (a *App) diff(wanted []string) error {
@@ -1048,7 +1230,7 @@ func (a *App) diff(wanted []string) error {
 		if m.Name == "" {
 			continue
 		}
-		have, _, err := a.installed(d, b, m)
+		have, _, _, err := a.installed(d, b, m)
 		if err != nil {
 			return err
 		}
@@ -1057,8 +1239,8 @@ func (a *App) diff(wanted []string) error {
 		}
 		same = false
 		where := agentsFile
-		if m.Group == "kit" {
-			where += " and " + m.file()
+		for _, f := range m.files() {
+			where += " and " + f.Path
 		}
 		fmt.Fprintf(a.Out, "%s: \"-\" lines are in your %s, \"+\" lines are in base %s\n", name, where, a.Version)
 		for _, line := range diffLines(strings.Split(have, "\n"), strings.Split(m.wanted(), "\n")) {

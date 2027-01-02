@@ -12,7 +12,7 @@ Install them with the `base` command, which also keeps them up to date, or by ha
 | `lang/` | A language, with its framework where there is one: [Go](lang/go.md), [JavaScript with Vue](lang/javascript-vue.md), [PHP with Slim](lang/php-slim.md), [TypeScript](lang/typescript.md). |
 | `stack/` | A whole application, which brings the modules it requires: [`spa-php`](stack/spa-php.md) is a Vue front end on a PHP Slim backend, and [`spa-go`](stack/spa-go.md) is the same on Go. Both use PostgreSQL. |
 | `area/` | A concern that cuts across the code: [bug hunting](area/bug-hunt.md), [deployment](area/deploy.md), [PostgreSQL](area/postgres.md), [security](area/security.md), [user interfaces](area/ui.md). |
-| `skills/` | A way of working: [`lean-project`](skills/lean-project.md) runs a large task with subagents under fixed limits. |
+| `skills/` | A way of working: [`lean-project`](skills/lean-project/SKILL.md) runs a large task with subagents under fixed limits. Each is a folder that holds its rules and any scripts they use, and `AGENTS.md` points to it. |
 | `kit/` | Rules for one kind of business software, installed as a file of its own that `AGENTS.md` points to. A kit brings the kits it builds on: [`crm`](kit/crm.md), and on top of it [`crm-b2b`](kit/crm-b2b.md) for selling to businesses and [`crm-b2c`](kit/crm-b2c.md) for selling to consumers. [`money`](kit/money.md) holds how amounts are stored, and these build on it: [`invoicing`](kit/invoicing.md), [`ledger`](kit/ledger.md), [`subscriptions`](kit/subscriptions.md), [`shop`](kit/shop.md), and [`transactions`](kit/transactions.md) for accounts, with [`budget`](kit/budget.md) on top of that. The others stand alone: [`inventory`](kit/inventory.md), [`booking`](kit/booking.md), [`jobs`](kit/jobs.md) for field service, [`projects`](kit/projects.md), [`staff`](kit/staff.md), [`helpdesk`](kit/helpdesk.md) and [`mailing`](kit/mailing.md). |
 | [`start.md`](start.md) | A one-time directive for starting a new project. Not part of `AGENTS.md`. |
 | [`extras/`](extras/README.md) | Optional skills, subagents, hooks and tooling for particular stacks and agents. |
@@ -78,7 +78,7 @@ The opening marker records the version the text came from and a hash of it. Noth
 - **A module you edited is kept.** `upgrade` and `remove` leave it alone and say so. `base diff` shows your changes, and `--force` overrides.
 - **Markers must stay on their own lines.** If one is deleted or damaged, `base` reports the line and changes nothing until you fix it.
 
-A kit is the exception to where the text goes. Its rules are written to `agents/kit/<name>.md`, and its block in `AGENTS.md` holds one line that tells the agent when to read that file:
+Kits and skills are the exception to where the text goes. A kit's rules are written to `agents/kit/<name>.md`, and its block in `AGENTS.md` holds one line that tells the agent when to read that file:
 
 ```markdown
 <!-- base:crm-b2b v0.1.0 1a2b3c4d5e6f -->
@@ -86,7 +86,9 @@ A kit is the exception to where the text goes. Its rules are written to `agents/
 <!-- /base:crm-b2b -->
 ```
 
-The agent loads the rules only for work they apply to. Commit the `agents/kit/` files with `AGENTS.md`. The hash covers the line and the file, so an edit to either is kept in the same way, and `base upgrade` puts back a kit file that was deleted. `base` won't overwrite a file already at that path that it didn't write.
+A skill works the same way with a folder: its rules are written to `agents/skills/<name>/SKILL.md`, its scripts go beside them, and its line names each file.
+
+The agent loads the rules only for work they apply to. Commit the `agents/` files with `AGENTS.md`. The hash covers the line and the files, so an edit to any of them is kept in the same way, and `base upgrade` puts back a file that was deleted. `base` won't overwrite a file already at that path that it didn't write.
 
 ### Update or uninstall
 
@@ -155,7 +157,7 @@ The old installer is still in the `v0.0.2` tag. The `install.sh` here now is a d
 
 ## Writing a module
 
-A module is one Markdown file of up to 30 lines, in `lang/`, `stack/`, `area/`, `skills/` or `kit/`. A module in `skills/` may be longer. A language that is used through one framework gets a module for the pair, such as `lang/php-slim.md`, of up to 70 lines. A stack's or kit's first line names the modules it requires, each by its path: `<!-- require: lang/php-slim lang/javascript-vue area/postgres -->` for a stack, `<!-- require: kit/money -->` for a kit. A kit's next line says when to read it: `<!-- when: working on companies or bids -->`. The rules for what belongs in one are in [AGENTS.md](AGENTS.md).
+A module is one Markdown file of up to 30 lines, in `lang/`, `stack/`, `area/`, `skills/` or `kit/`. A skill is a folder, `skills/<name>/`, with its rules in `SKILL.md`, which may be longer, and its scripts beside it. A language that is used through one framework gets a module for the pair, such as `lang/php-slim.md`, of up to 70 lines. A stack's or kit's first line names the modules it requires, each by its path: `<!-- require: lang/php-slim lang/javascript-vue area/postgres -->` for a stack, `<!-- require: kit/money -->` for a kit. A kit's next line, and a skill's first, says when to read it: `<!-- when: working on companies or bids -->`. The rules for what belongs in one are in [AGENTS.md](AGENTS.md).
 
 ## Versions
 

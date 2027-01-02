@@ -1,3 +1,4 @@
+<!-- when: handing work to subagents, running several agents on one codebase, or asked for a lean project or for lower usage or cost -->
 # Lean project
 
 Use this when a task is handed to subagents or several agents work on one codebase, and when the user says "lean project" or mentions usage, cost or limits.
@@ -35,7 +36,7 @@ Get a yes from the user before load tests, soak tests, long test loops, video re
 - Start a new agent for a different part of the code.
 - Replace a worker that gets things wrong because it lost earlier details, once its current step is saved.
 - A handover note says what is done, which branch and files matter, which decisions are made, what to avoid, and the limits.
-- After a worker's context has been summarized, repeat the decisions that matter in your next message. In Claude Code, if the project has `scripts/agent-size.py`, `python3 scripts/agent-size.py [agent-id ...]` prints each worker's context size and how many times it was summarized.
+- After a worker's context has been summarized, repeat the decisions that matter in your next message. In Claude Code, `python3 agents/skills/lean-project/agent-size.py [agent-id ...]` prints each worker's context size and how many times it was summarized.
 
 ## Verification
 

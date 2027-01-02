@@ -28,9 +28,15 @@ package cli
 //    installed; an installed module must carry a check mark, and bold
 //    only when the output is a terminal; any other word after list, and
 //    -i on another command, is an error.
-//  - skills: a skill must sit after the areas and before the kits, go
-//    into AGENTS.md whole however long it is, and leave nothing behind
-//    when it is removed.
+//  - skills: a skill's folder must be installed whole, with only a
+//    pointer line in AGENTS.md, after the areas and before the kits; a
+//    skill outside a folder, with no SKILL.md, that doesn't say when to
+//    read it, with a file that isn't text or has an unsafe path, is an
+//    error; a file base didn't write must never be overwritten, on add
+//    or when an upgrade brings a new file; upgrade must delete a file the
+//    new version dropped, restore a missing one, and keep an edit to any
+//    of them, even while another is missing; remove must leave the
+//    person's own files in the folder.
 //  - stacks: a stack must bring the modules it requires; one already
 //    installed is left alone; the require line must not be installed; a
 //    stack names each by path, as lang/go; a stack that names
@@ -468,31 +474,167 @@ func TestRealModulesLoad(t *testing.T) {
 	if got := headings(p.read("AGENTS.md")); strings.Join(got, ",") != "base,go,javascript-vue,php-slim,typescript,spa-go,spa-php,postgres,security,ui,lean-project" {
 		t.Errorf("blocks = %v", got)
 	}
+	for _, name := range []string{"SKILL.md", "agent-size.py"} {
+		if !p.exists("agents/skills/lean-project/" + name) {
+			t.Errorf("agents/skills/lean-project/%s wasn't written", name)
+		}
+	}
 }
 
-func TestSkillSitsBetweenAreasAndKits(t *testing.T) {
-	skill := "# Team\n\n" + strings.Repeat("- One rule.\n", 60) + "- The last rule.\n"
+// skillFS is a base with one area, one kit and the skill "team", whose
+// folder holds the files given.
+func skillFS(files map[string]string) fstest.MapFS {
 	modules := fstest.MapFS{
-		"base.md":        {Data: []byte("# Base\n\n- Be careful.\n")},
-		"area/ui.md":     {Data: []byte("# UI\n\n- No emoji.\n")},
-		"skills/team.md": {Data: []byte(skill)},
-		"kit/crm.md":     {Data: []byte("<!-- when: working on companies -->\n# CRM\n\n- A company has a name.\n")},
+		"base.md":    {Data: []byte("# Base\n\n- Be careful.\n")},
+		"area/ui.md": {Data: []byte("# UI\n\n- No emoji.\n")},
+		"kit/crm.md": {Data: []byte("<!-- when: working on companies -->\n# CRM\n\n- A company has a name.\n")},
 	}
+	for name, text := range files {
+		modules["skills/team/"+name] = &fstest.MapFile{Data: []byte(text)}
+	}
+	return modules
+}
+
+const (
+	teamV1 = "<!-- when: working as a team -->\n# Team\n\n- One lead.\n"
+	teamV2 = "<!-- when: working as a team -->\n# Team\n\n- One lead.\n- Two workers.\n"
+)
+
+var fsSkill = skillFS(map[string]string{"SKILL.md": teamV1, "size.py": "print(1)\n", "lib/old.py": "OLD = 1\n"})
+
+// fsSkillV2 changes the rules, keeps size.py, drops lib/old.py and adds
+// new.py.
+var fsSkillV2 = skillFS(map[string]string{"SKILL.md": teamV2, "size.py": "print(1)\n", "new.py": "NEW = 1\n"})
+
+func TestSkillInstallsItsFolder(t *testing.T) {
 	p := newProject(t)
 	p.write("AGENTS.md", "# Mine\n")
-	p.mustRun(modules, "v0.0.1", "add", "crm", "team", "ui", "base")
+	p.mustRun(fsSkill, "v0.0.1", "add", "crm", "team", "ui", "base")
 
 	agents := p.read("AGENTS.md")
 	if got := headings(agents); strings.Join(got, ",") != "base,ui,team,crm" {
 		t.Errorf("blocks = %v, want base, ui, team, crm", got)
 	}
-	if !strings.Contains(agents, skill) {
-		t.Errorf("the skill's text isn't whole:\n%s", agents)
+	pointer := "- When working as a team, read `agents/skills/team/SKILL.md` before you start. It comes with `agents/skills/team/lib/old.py`, `agents/skills/team/size.py`.\n<!-- /base:team -->"
+	if !strings.Contains(agents, pointer) || strings.Contains(agents, "One lead") {
+		t.Errorf("AGENTS.md should hold the pointer and not the rules:\n%s", agents)
+	}
+	for name, want := range map[string]string{
+		"SKILL.md":   "# Team\n\n- One lead.\n",
+		"size.py":    "print(1)\n",
+		"lib/old.py": "OLD = 1\n",
+	} {
+		if got := p.read("agents/skills/team/" + name); got != want {
+			t.Errorf("%s = %q, want %q", name, got, want)
+		}
+	}
+	if out := p.mustRun(fsSkill, "v0.0.1", "status"); strings.Count(out, "current") != 4 {
+		t.Errorf("status of a fresh install:\n%s", out)
+	}
+	if out := p.mustRun(fsSkill, "v0.0.1", "diff"); !strings.Contains(out, "No differences.") {
+		t.Errorf("diff of a fresh install:\n%s", out)
 	}
 
-	p.mustRun(modules, "v0.0.1", "remove", "crm", "team", "ui", "base")
-	if got := p.read("AGENTS.md"); got != "# Mine\n" {
-		t.Errorf("after remove: %q", got)
+	p.mustRun(fsSkill, "v0.0.1", "remove", "crm", "team", "ui", "base")
+	if got := p.read("AGENTS.md"); got != "# Mine\n" || p.exists("agents") {
+		t.Errorf("remove left something behind: %q", got)
+	}
+}
+
+func TestSkillNeverOverwritesAFileItDidNotWrite(t *testing.T) {
+	p := newProject(t)
+	if err := os.MkdirAll(filepath.Join(p.dir, "agents", "skills", "team"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	p.write("agents/skills/team/size.py", "mine\n")
+	code, out := p.run(fsSkill, "v0.0.1", "add", "team")
+	if code != 1 || !strings.Contains(out, "agents/skills/team/size.py") || p.exists("AGENTS.md") || p.exists("agents/skills/team/SKILL.md") {
+		t.Errorf("add: exit %d\n%s", code, out)
+	}
+	if err := os.Remove(filepath.Join(p.dir, "agents", "skills", "team", "size.py")); err != nil {
+		t.Fatal(err)
+	}
+
+	// The next version brings new.py, where the person has their own.
+	p.mustRun(fsSkill, "v0.0.1", "add", "team")
+	p.write("agents/skills/team/new.py", "mine\n")
+	before := p.read("AGENTS.md")
+	out = p.mustRun(fsSkillV2, "v0.0.2", "upgrade")
+	if !strings.Contains(out, "team: kept. agents/skills/team/new.py") || p.read("agents/skills/team/new.py") != "mine\n" || p.read("AGENTS.md") != before {
+		t.Errorf("upgrade replaced the person's file:\n%s", out)
+	}
+
+	// Remove takes base's files and leaves theirs.
+	p.mustRun(fsSkill, "v0.0.1", "remove", "team")
+	if p.exists("agents/skills/team/SKILL.md") || p.exists("agents/skills/team/lib") || p.read("agents/skills/team/new.py") != "mine\n" {
+		t.Errorf("remove took the wrong files")
+	}
+}
+
+func TestSkillUpgrade(t *testing.T) {
+	p := newProject(t)
+	p.mustRun(fsSkill, "v0.0.1", "init", "team")
+	if out := p.mustRun(fsSkillV2, "v0.0.2", "status"); !regexp.MustCompile(`team +v0\.0\.1 +update available`).MatchString(out) {
+		t.Errorf("status doesn't show the update:\n%s", out)
+	}
+	if out := p.mustRun(fsSkillV2, "v0.0.2", "upgrade"); !strings.Contains(out, "team: v0.0.1 -> v0.0.2") {
+		t.Errorf("upgrade output:\n%s", out)
+	}
+	if got := p.read("agents/skills/team/SKILL.md"); !strings.Contains(got, "Two workers") {
+		t.Errorf("SKILL.md = %q", got)
+	}
+	if !p.exists("agents/skills/team/new.py") || p.exists("agents/skills/team/lib") {
+		t.Errorf("upgrade didn't add new.py and delete lib/old.py")
+	}
+	if out := p.mustRun(fsSkillV2, "v0.0.2", "status"); !regexp.MustCompile(`team +v0\.0\.2 +current`).MatchString(out) {
+		t.Errorf("status after the upgrade:\n%s", out)
+	}
+
+	// A missing file shows in status, and upgrade puts it back.
+	gone := filepath.Join(p.dir, "agents", "skills", "team", "size.py")
+	if err := os.Remove(gone); err != nil {
+		t.Fatal(err)
+	}
+	if out := p.mustRun(fsSkillV2, "v0.0.2", "status"); !strings.Contains(out, "agents/skills/team/size.py is missing. To put it back: base upgrade team") {
+		t.Errorf("status doesn't show the missing file:\n%s", out)
+	}
+	p.mustRun(fsSkillV2, "v0.0.2", "upgrade")
+	if !p.exists("agents/skills/team/size.py") {
+		t.Errorf("upgrade didn't restore size.py")
+	}
+
+	// An edit to one file is kept while another is missing.
+	if err := os.Remove(gone); err != nil {
+		t.Fatal(err)
+	}
+	p.write("agents/skills/team/new.py", "MINE = 1\n")
+	if out := p.mustRun(fsSkillV2, "v0.0.2", "upgrade"); !strings.Contains(out, "team: kept") || p.read("agents/skills/team/new.py") != "MINE = 1\n" {
+		t.Errorf("upgrade replaced an edited file:\n%s", out)
+	}
+	if code, out := p.run(fsSkillV2, "v0.0.2", "remove", "team"); code != 1 || !strings.Contains(out, "your edits") {
+		t.Errorf("remove of an edited skill: exit %d\n%s", code, out)
+	}
+	p.mustRun(fsSkillV2, "v0.0.2", "upgrade", "--force")
+	if p.read("agents/skills/team/new.py") != "NEW = 1\n" || !p.exists("agents/skills/team/size.py") {
+		t.Errorf("upgrade --force didn't put base's files back")
+	}
+}
+
+func TestBadSkillsAreRefused(t *testing.T) {
+	for name, modules := range map[string]fstest.MapFS{
+		"no SKILL.md": skillFS(map[string]string{"size.py": "print(1)\n"}),
+		"no when":     skillFS(map[string]string{"SKILL.md": "# Team\n"}),
+		"not text":    skillFS(map[string]string{"SKILL.md": teamV1, "a.bin": "\xff\xfe"}),
+		"bad path":    skillFS(map[string]string{"SKILL.md": teamV1, "a`b.py": "x\n"}),
+		"no folder": {
+			"base.md":        {Data: []byte("# Base\n")},
+			"skills/team.md": {Data: []byte(teamV1)},
+		},
+	} {
+		p := newProject(t)
+		if code, out := p.run(modules, "v0.0.1", "init"); code != 1 || !strings.Contains(out, "team") || p.exists("AGENTS.md") {
+			t.Errorf("%s: exit %d\n%s", name, code, out)
+		}
 	}
 }
 

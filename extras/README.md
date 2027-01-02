@@ -29,17 +29,3 @@ make tools
 ```
 
 Review `.claude/hooks/` and `.claude/settings.json` before you commit: hooks run commands, and settings grant permissions.
-
-## lean-project
-
-Goes with the [`lean-project`](../skills/lean-project.md) module, which works without it. Needs Claude Code and Python 3.9 or newer.
-
-| Path | What it does |
-| --- | --- |
-| `scripts/agent-size.py` | Prints each subagent's context size and how often it was summarized. |
-
-From your project's root:
-
-```bash
-cp -Rn ~/agent-base/extras/lean-project/. .
-```
