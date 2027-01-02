@@ -1,11 +1,8 @@
----
-name: lean-project
-description: Run a large task with subagents under fixed limits on model cost, builds, test runs and retries. Use when delegating work to subagents, when coordinating several agents on one codebase, or when the user says "lean project" or mentions usage, cost or limits.
----
-
 # Lean project
 
-The lead (you) plans, briefs, reviews and makes small fixes. Worker agents do the large pieces of work under the limits in their brief. Where the project's instructions differ from this skill, they win.
+Use this when a task is handed to subagents or several agents work on one codebase, and when the user says "lean project" or mentions usage, cost or limits.
+
+The lead is the agent the user talks to. It plans, briefs, reviews and makes small fixes. Worker agents do the large pieces of work under the limits in their brief. If another agent started you, you are a worker: keep to your brief, and don't start agents of your own unless it says to. Where the project's own notes differ from this module, they win.
 
 ## Models
 
@@ -38,7 +35,7 @@ Get a yes from the user before load tests, soak tests, long test loops, video re
 - Start a new agent for a different part of the code.
 - Replace a worker that gets things wrong because it lost earlier details, once its current step is saved.
 - A handover note says what is done, which branch and files matter, which decisions are made, what to avoid, and the limits.
-- `python3 <this skill's folder>/agent-size.py [agent-id ...]` prints each worker's context size and how many times its context was summarized. After a summary, repeat the decisions that matter in your next message.
+- After a worker's context has been summarized, repeat the decisions that matter in your next message. In Claude Code, if the project has `scripts/agent-size.py`, `python3 scripts/agent-size.py [agent-id ...]` prints each worker's context size and how many times it was summarized.
 
 ## Verification
 

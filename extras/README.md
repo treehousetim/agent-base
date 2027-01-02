@@ -32,12 +32,11 @@ Review `.claude/hooks/` and `.claude/settings.json` before you commit: hooks run
 
 ## lean-project
 
-Needs Claude Code. It works with any language.
+Goes with the [`lean-project`](../area/lean-project.md) module, which works without it. Needs Claude Code and Python 3.9 or newer.
 
 | Path | What it does |
 | --- | --- |
-| `.claude/skills/lean-project/SKILL.md` | Limits for work done with subagents: which model, how many builds and test runs, when to stop, when to reuse a worker, and how to keep workers out of each other's files. |
-| `.claude/skills/lean-project/agent-size.py` | Prints each subagent's context size and how often it was summarized. Needs Python 3.9 or newer. |
+| `scripts/agent-size.py` | Prints each subagent's context size and how often it was summarized. |
 
 From your project's root:
 
