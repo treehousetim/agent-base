@@ -1,9 +1,9 @@
 ---
-name: lean-agents
-description: Run a large task with subagents under fixed limits on model cost, builds, test runs and retries. Use when delegating work to subagents, when coordinating several agents on one codebase, or when the user mentions usage, cost or limits.
+name: lean-project
+description: Run a large task with subagents under fixed limits on model cost, builds, test runs and retries. Use when delegating work to subagents, when coordinating several agents on one codebase, or when the user says "lean project" or mentions usage, cost or limits.
 ---
 
-# Lean agents
+# Lean project
 
 The lead (you) plans, briefs, reviews and makes small fixes. Worker agents do the large pieces of work under the limits in their brief. Where the project's instructions differ from this skill, they win.
 

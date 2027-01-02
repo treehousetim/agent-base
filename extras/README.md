@@ -30,17 +30,17 @@ make tools
 
 Review `.claude/hooks/` and `.claude/settings.json` before you commit: hooks run commands, and settings grant permissions.
 
-## lean-agents
+## lean-project
 
 Needs Claude Code. It works with any language.
 
 | Path | What it does |
 | --- | --- |
-| `.claude/skills/lean-agents/SKILL.md` | Limits for work done with subagents: which model, how many builds and test runs, when to stop, when to reuse a worker, and how to keep workers out of each other's files. |
-| `.claude/skills/lean-agents/agent-size.py` | Prints each subagent's context size and how often it was summarized. Needs Python 3.9 or newer. |
+| `.claude/skills/lean-project/SKILL.md` | Limits for work done with subagents: which model, how many builds and test runs, when to stop, when to reuse a worker, and how to keep workers out of each other's files. |
+| `.claude/skills/lean-project/agent-size.py` | Prints each subagent's context size and how often it was summarized. Needs Python 3.9 or newer. |
 
 From your project's root:
 
 ```bash
-cp -Rn ~/agent-base/extras/lean-agents/. .
+cp -Rn ~/agent-base/extras/lean-project/. .
 ```
