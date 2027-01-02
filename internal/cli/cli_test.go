@@ -28,6 +28,9 @@ package cli
 //    installed; an installed module must carry a check mark, and bold
 //    only when the output is a terminal; any other word after list, and
 //    -i on another command, is an error.
+//  - skills: a skill must sit after the areas and before the kits, go
+//    into AGENTS.md whole however long it is, and leave nothing behind
+//    when it is removed.
 //  - stacks: a stack must bring the modules it requires; one already
 //    installed is left alone; the require line must not be installed; a
 //    stack names each by path, as lang/go; a stack that names
@@ -459,11 +462,37 @@ func TestRealModulesLoad(t *testing.T) {
 	p := newProject(t)
 	var out bytes.Buffer
 	app := &App{Modules: agentbase.Files, Version: "v0.0.1", Dir: p.dir, Out: &out, Err: &out}
-	if code := app.Run([]string{"init", "ui", "spa-php", "spa-go", "typescript", "security"}); code != 0 {
+	if code := app.Run([]string{"init", "ui", "spa-php", "spa-go", "typescript", "security", "lean-project"}); code != 0 {
 		t.Fatalf("exit %d\n%s", code, out.String())
 	}
-	if got := headings(p.read("AGENTS.md")); strings.Join(got, ",") != "base,go,javascript-vue,php-slim,typescript,spa-go,spa-php,postgres,security,ui" {
+	if got := headings(p.read("AGENTS.md")); strings.Join(got, ",") != "base,go,javascript-vue,php-slim,typescript,spa-go,spa-php,postgres,security,ui,lean-project" {
 		t.Errorf("blocks = %v", got)
+	}
+}
+
+func TestSkillSitsBetweenAreasAndKits(t *testing.T) {
+	skill := "# Team\n\n" + strings.Repeat("- One rule.\n", 60) + "- The last rule.\n"
+	modules := fstest.MapFS{
+		"base.md":        {Data: []byte("# Base\n\n- Be careful.\n")},
+		"area/ui.md":     {Data: []byte("# UI\n\n- No emoji.\n")},
+		"skills/team.md": {Data: []byte(skill)},
+		"kit/crm.md":     {Data: []byte("<!-- when: working on companies -->\n# CRM\n\n- A company has a name.\n")},
+	}
+	p := newProject(t)
+	p.write("AGENTS.md", "# Mine\n")
+	p.mustRun(modules, "v0.0.1", "add", "crm", "team", "ui", "base")
+
+	agents := p.read("AGENTS.md")
+	if got := headings(agents); strings.Join(got, ",") != "base,ui,team,crm" {
+		t.Errorf("blocks = %v, want base, ui, team, crm", got)
+	}
+	if !strings.Contains(agents, skill) {
+		t.Errorf("the skill's text isn't whole:\n%s", agents)
+	}
+
+	p.mustRun(modules, "v0.0.1", "remove", "crm", "team", "ui", "base")
+	if got := p.read("AGENTS.md"); got != "# Mine\n" {
+		t.Errorf("after remove: %q", got)
 	}
 }
 

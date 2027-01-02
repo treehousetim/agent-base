@@ -1,16 +1,17 @@
 # Agent instructions (agent-base)
 
-`base.md`, `start.md` and the files in `lang/`, `stack/`, `area/` and `kit/` are the product: text that goes into other projects. They don't apply to work on this repository.
+`base.md`, `start.md` and the files in `lang/`, `stack/`, `area/`, `skills/` and `kit/` are the product: text that goes into other projects. They don't apply to work on this repository.
 
 ## Writing modules
 
 - `base.md` names no language or framework. Keep it under about 60 lines.
-- A module is one file of up to 30 lines. A module for a language with its framework, such as `lang/php-slim.md`, names every package and may run to 70 lines.
+- A module is one file of up to 30 lines, except in `skills/`. A module for a language with its framework, such as `lang/php-slim.md`, names every package and may run to 70 lines.
 - A rule earns its line only if it changes what an agent does. Leave out advice a capable agent follows anyway.
 - No sentence saying what a module is or who it's for, and no heading that only groups. A module keeps its title, which says what its rules apply to; `base.md` has none.
 - A module doesn't repeat `base.md`. A language module says how to follow the base rules with that language's tools.
 - State the rule for a new project. For a choice that depends on an existing project, have the agent raise it with the person and leave the decision to them. Don't give advice on how to decide.
-- Modules in `lang/` and `area/` stand alone: none requires another.
+- Modules in `lang/`, `area/` and `skills/` stand alone: none requires another.
+- A module in `skills/` holds a way of working, such as running a task with subagents. It may be longer than 30 lines. Its first paragraph says when to use it.
 - A module in `stack/` is a whole application. Its first line names the modules it brings, each by its path, as `<!-- require: lang/go area/postgres -->`, and `base` leaves that line out of the installed text. The rest holds only what none of those modules can say alone: how they fit together. A stack can't require another stack.
 - A module in `kit/` holds the rules for one kind of business software, such as a CRM. It names no language or framework. A kit that builds on other kits names them in the same first line, as `<!-- require: kit/crm -->`, and doesn't repeat their rules. A kit can require only kits.
 - A kit is installed as a file of its own, `agents/kit/<name>.md`, and `AGENTS.md` gets one line that points to it. The kit's next line says when an agent must read it, as `<!-- when: working on companies or bids -->`. Name the records and screens the rules cover: an agent that can't match the line to its task never opens the file.

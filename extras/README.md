@@ -32,7 +32,7 @@ Review `.claude/hooks/` and `.claude/settings.json` before you commit: hooks run
 
 ## lean-project
 
-Goes with the [`lean-project`](../area/lean-project.md) module, which works without it. Needs Claude Code and Python 3.9 or newer.
+Goes with the [`lean-project`](../skills/lean-project.md) module, which works without it. Needs Claude Code and Python 3.9 or newer.
 
 | Path | What it does |
 | --- | --- |

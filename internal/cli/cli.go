@@ -142,7 +142,7 @@ var partsRe = regexp.MustCompile(`^<!-- parts: .* -->$`)
 var requireRe = regexp.MustCompile(`^<!-- require: ([a-z0-9][a-z0-9/ -]*) -->$`)
 
 // groups are the module folders, in the order their modules are installed.
-var groups = []string{"lang", "stack", "area", "kit"}
+var groups = []string{"lang", "stack", "area", "skills", "kit"}
 
 // errUsage marks an error caused by how the command was called.
 var errUsage = errors.New("usage")
